@@ -1,4 +1,4 @@
-# Dataset files are too big for GitHub. Download them again from Zenodo.
+# The dataset is 1.4 GB, so it stays on my machine
 data/raw/*
 data/processed/*
 !data/raw/.gitkeep
@@ -6,19 +6,19 @@ data/processed/*
 *.wav
 *.zip
 
-# Trained models (large)
+# Trained models
 *.pt
 *.pth
 *.onnx
 
-# Python and notebook leftovers
+# Python
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
 .venv/
 venv/
 
-# Editor and system files
+# Editor and OS files
 .vscode/
 .DS_Store
 Thumbs.db
