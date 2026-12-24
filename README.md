@@ -42,13 +42,27 @@ One clip takes about 4 ms from file to score on a single core of a Ryzen 7 6800H
 
 ## Web demo
 
-The demo runs in English and Japanese. Pick one of the 16 machines and play it a sample or your own file. It shows the verdict, the tones that changed, what to check first, and an incident report as PDF and CSV.
+**Try it: [English](https://eswar-suravarapu582.github.io/machinesense/?lang=en) or [日本語](https://eswar-suravarapu582.github.io/machinesense/?lang=ja).**
+
+[![A black steel plate where gold sand forms a broken pattern, next to the question "Does this machine sound healthy?" and the answer "Unusual"](site/share.png)](https://eswar-suravarapu582.github.io/machinesense/)
+
+Pick one of the 16 machines and play it a sample, or upload your own file. It shows the verdict, the tones that changed, what to check first, and an incident report as PDF and CSV. The detector runs in the browser, so uploads stay on the visitor's device. To run it yourself, start this and go to http://localhost:8600:
+
+```powershell
+python -m http.server 8600 --directory site
+```
+
+There is also a [plainer version in Python](https://machinesense.streamlit.app/), made with Streamlit. If it has gone to sleep, press the button to wake it, or run it yourself:
 
 ```powershell
 streamlit run app.py
 ```
 
-It works without the dataset, because the `demo/` folder has everything it needs. The samples were picked at random, so the detector gets some of them wrong, and the page says so when it does. It knows only these 16 machines and will probably call any other machine unusual.
+A test checks that the browser version and the Python version give the same scores on all 32 samples.
+
+The website shows each result as sand on a vibrating steel plate, drawn with WebGL 2 and no libraries. A machine's usual sound makes a symmetrical crest, and the further a recording is from normal, the more the crest breaks. The drawing rule is in [site/pattern.js](site/pattern.js). It is a picture of the result, and nobody filmed a real plate.
+
+Both work without the dataset, because the `demo/` and `site/` folders have everything they need. The samples were picked at random, so the detector gets some of them wrong, and the page says so when it does. The detector knows only these 16 machines and will probably call any other machine unusual.
 
 ## Data
 
@@ -70,7 +84,7 @@ The recordings are the pumps, valves, slide rails and fans from the [DCASE 2020 
 
 - [x] Download, check and split the recordings
 - [x] Simple detector: log-mel fingerprint and nearest neighbour
-- [ ] Web demo in English and Japanese
+- [x] Web demo in English and Japanese
 - [ ] Autoencoder and a pretrained model (BEATs), compared with the [official baseline](https://dcase.community/challenge2020/task-unsupervised-detection-of-anomalous-sounds)
 - [ ] Peer check against the other three alarm rules
 - [ ] Live version with Kafka and PostgreSQL
@@ -94,8 +108,9 @@ pytest
 | Folder | Contents |
 |---|---|
 | `machinesense/` | The Python package |
-| `scripts/` | `prepare_data`, `evaluate`, `benchmark` and `build_demo` |
+| `scripts/` | `prepare_data`, `evaluate`, `benchmark`, `build_demo`, `build_site` and `build_fonts` |
 | `demo/` | Sample clips, fingerprints and alarm limits for the web demo |
+| `site/` | The website, with the detector rewritten in JavaScript |
 | `tests/` | Automatic checks |
 | `data/` | The dataset on Linux and Mac, and computed features, all kept out of Git |
 | `notebooks/` | Experiments, numbered in the order I ran them |
@@ -105,4 +120,4 @@ pytest
 
 ## License
 
-The code is under the [MIT License](LICENSE). The DCASE recordings have their own license, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). It also covers the `demo/` folder, which holds 32 of the recordings, converted to FLAC, and fingerprints made from the others.
+The code is under the [MIT License](LICENSE). The DCASE recordings have their own license, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). It also covers the `demo/` and `site/data/` folders, which hold 32 of the recordings, converted to FLAC, and fingerprints made from the others. The fonts in `site/fonts/` are under the [SIL Open Font License](site/fonts/OFL.txt).

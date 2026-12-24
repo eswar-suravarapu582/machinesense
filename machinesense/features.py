@@ -45,8 +45,14 @@ def fingerprint(audio, machine_type):
 
 
 def biggest_difference(clip, normal, spread, width=16):
-    """Where a clip differs most from a normal one: (lowest Hz, highest Hz, dB louder)."""
+    """Where a clip differs most from a normal one: (lowest Hz, highest Hz, dB louder).
+
+    The dB is for the tone that stands out most. An average would hide it, because
+    some tones there can be louder while others are quieter.
+    """
     difference = clip - normal
-    start = np.convolve((difference / spread) ** 2, np.ones(width), mode="valid").argmax()
+    unusual = (difference / spread) ** 2
+    start = np.convolve(unusual, np.ones(width), mode="valid").argmax()
+    peak = start + unusual[start : start + width].argmax()
     edges = librosa.mel_frequencies(n_mels=len(MEL) + 2, fmax=RATE / 2)
-    return edges[start], edges[start + width + 1], difference[start : start + width].mean()
+    return edges[start], edges[start + width + 1], difference[peak]

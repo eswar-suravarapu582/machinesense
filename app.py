@@ -112,7 +112,11 @@ with right:
         st.subheader(t("report"))
         a, b = st.columns(2)
         name = f"machinesense-{machine.replace('/', '-')}"
-        a.download_button(t("pdf"), write_pdf(rows, bands, marked, checks, t), f"{name}.pdf", "application/pdf", width="stretch")
-        b.download_button(t("csv"), write_csv([*rows, (t("card"), " / ".join(checks))]), f"{name}.csv", "text/csv", width="stretch")
+        pdf = write_pdf(rows, bands, marked, checks, t)
+        table = write_csv([*rows, (t("card"), " / ".join(checks))])
+        # A rerun would replace the file while a slow phone is still fetching it
+        keep = {"on_click": "ignore", "width": "stretch"}
+        a.download_button(t("pdf"), pdf, f"{name}.pdf", "application/pdf", **keep)
+        b.download_button(t("csv"), table, f"{name}.csv", "text/csv", **keep)
 
 st.caption(t("credit"))

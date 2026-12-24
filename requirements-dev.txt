@@ -2,3 +2,5 @@
 jupyter
 pytest
 psutil
+fonttools
+brotli

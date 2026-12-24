@@ -53,8 +53,8 @@ TEXT = {
     "truth_normal": {"en": "normal", "ja": "正常"},
     "truth_anomaly": {"en": "faulty", "ja": "異常"},
     "where": {
-        "en": "The biggest difference from a normal recording is between {:,.0f} and {:,.0f} Hz, where it is {:.0f} dB {}.",
-        "ja": "正常な録音との差が最も大きいのは{:,.0f}〜{:,.0f}Hzで、正常時より{:.0f}dB{}なっています。",
+        "en": "The biggest difference from a normal recording is between {:,.0f} and {:,.0f} Hz, where it is up to {:.0f} dB {}.",
+        "ja": "正常な録音との差が最も大きいのは{:,.0f}〜{:,.0f}Hzで、正常時より最大{:.0f}dB{}なっています。",
     },
     "louder": {"en": "louder", "ja": "大きく"},
     "quieter": {"en": "quieter", "ja": "小さく"},

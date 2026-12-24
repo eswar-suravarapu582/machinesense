@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MachineSense: hear a machine fault early</title>
+  <meta name="description" content="Sixteen real factory machines each draw a crest from their own sound. When a recording sounds wrong, the crest breaks. In English and Japanese, and it runs in your browser.">
+  <meta name="theme-color" content="#e8eaea">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MachineSense: does this machine sound healthy?">
+  <meta property="og:description" content="Sixteen real factory machines each draw a crest from their own sound. When a recording sounds wrong, the crest breaks.">
+  <meta property="og:image" content="https://eswar-suravarapu582.github.io/machinesense/share.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="alternate" hreflang="en" href="https://eswar-suravarapu582.github.io/machinesense/?lang=en">
+  <link rel="alternate" hreflang="ja" href="https://eswar-suravarapu582.github.io/machinesense/?lang=ja">
+  <link rel="preload" href="fonts/sign-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/body-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/body-bold-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="data/model.json" as="fetch" crossorigin>
+  <link rel="modulepreload" href="detector.js">
+  <link rel="modulepreload" href="text.js">
+  <link rel="modulepreload" href="pattern.js">
+  <!-- blocking="render": wait for the language, so Japanese visitors don't see English first -->
+  <script type="module" src="app.js" blocking="render"></script>
+  <noscript><style>#result, .board, .answer, .controls { display: none; }</style></noscript>
+</head>
+<body>
+  <a class="skip" href="#board" data-t="skip">Skip to the machines</a>
+  <canvas id="plate" aria-hidden="true"></canvas>
+
+  <header class="bar">
+    <a class="brand" href="./">MachineSense</a>
+    <nav aria-label="MachineSense">
+      <a href="#how" data-t="nav_how">How it decides</a>
+      <a href="#results" data-t="nav_results">Results</a>
+      <a href="https://github.com/eswar-suravarapu582/machinesense" data-t="nav_code">Code on GitHub</a>
+    </nav>
+    <div class="languages">
+      <a href="?lang=en" lang="en">English</a>
+      <a href="?lang=ja" lang="ja">日本語</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="ask">
+        <h1 data-t="title">Does this machine sound healthy?</h1>
+        <div class="answer" role="status">
+          <strong id="verdict"></strong>
+          <span id="machine-name"></span>
+        </div>
+        <div class="controls">
+          <button type="button" class="play" id="play"></button>
+          <button type="button" id="send" data-t="send">Upload a sound</button>
+          <span class="clock" id="clock"></span>
+        </div>
+        <p class="intro" data-t="intro">Scatter sand on a steel plate, make the plate vibrate, and the sand gathers into a pattern. Here the sound of a real factory machine draws the pattern. A normal sound keeps the crest whole, and an unusual one breaks it.</p>
+        <noscript><p class="problem">The detector runs in your browser, so this page needs JavaScript.</p></noscript>
+      </div>
+      <div class="stage" data-size="1" data-tilt="54" data-spin="-30"></div>
+
+      <div class="board" id="board">
+        <div class="tray">
+          <fieldset class="choice">
+            <legend data-t="choice">Recordings to test</legend>
+            <label><input type="radio" name="clip" value="anomaly" checked><span data-t="anomaly">Faulty</span></label>
+            <label><input type="radio" name="clip" value="normal"><span data-t="normal">Normal</span></label>
+            <label><input type="radio" name="clip" value="upload"><span data-t="upload">My own file</span></label>
+          </fieldset>
+          <p id="count" role="status"></p>
+          <div id="upload" class="upload" hidden>
+            <label class="drop">
+              <input type="file" id="file" accept=".wav,.flac,.ogg,.mp3,.m4a,audio/*">
+              <strong id="file-name"></strong>
+              <span data-t="file_types">WAV, FLAC, OGG, MP3 or M4A, up to 10 MB</span>
+            </label>
+            <p data-t="upload_note">Your file stays on this device. The detector knows only these 16 machines, so it will probably call any other machine unusual. It uses the first minute.</p>
+          </div>
+          <p id="problem" class="problem" role="alert"></p>
+        </div>
+        <fieldset>
+          <legend class="hidden" data-t="machine">Machine</legend>
+          <div id="rows"></div>
+        </fieldset>
+      </div>
+    </section>
+
+    <section class="heard" id="result" aria-labelledby="heard-title">
+      <div class="stage follow" data-size="1.12" data-tilt="8" data-spin="0"></div>
+      <div class="notes">
+        <h2 id="heard-title" data-t="heard">What was heard</h2>
+        <p class="lead" id="finding"></p>
+        <figure class="sound" id="sound">
+          <ol class="pitches" id="pitches" aria-hidden="true"></ol>
+          <div class="picture" id="seek" role="slider" tabindex="0" aria-valuemin="0">
+            <div id="picture" role="img"></div>
+            <div class="band" id="band"><span></span></div>
+            <i class="playhead" id="playhead"></i>
+          </div>
+        </figure>
+        <div class="controls">
+          <button type="button" class="play"></button>
+          <span class="clock"></span>
+        </div>
+        <div class="reading">
+          <p id="score"></p>
+          <div class="scale" aria-hidden="true"><i id="needle"></i><span data-t="limit">Alarm limit</span></div>
+          <p id="truth"></p>
+          <p id="trust"></p>
+        </div>
+        <div class="checks" id="checks">
+          <h3 data-t="card">What to check first</h3>
+          <ul id="check-list"></ul>
+          <p data-t="card_note">These are the faults recorded for this type of machine in the MIMII dataset paper. The detector hears that something changed. It can't tell which fault it is.</p>
+        </div>
+        <div class="checks" id="incident">
+          <h3 data-t="report">Incident report</h3>
+          <p data-t="report_note">One page with the result, the picture and space for the inspector to sign.</p>
+          <div class="buttons">
+            <button type="button" id="print" data-t="print">Print or save as PDF</button>
+            <button type="button" id="csv" data-t="csv">Download as CSV</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="how" id="how">
+      <div class="stage follow" data-size="1.12" data-tilt="38" data-spin="16"></div>
+      <div class="notes">
+        <h2 data-t="how">How it decides</h2>
+        <ol class="steps">
+          <li data-plate="loose"><p data-t="step1">It splits the recording into 128 tones, from low to high, and measures how loud each one is.</p></li>
+          <li data-plate="usual"><p id="step2"></p></li>
+          <li data-plate="now">
+            <p data-t="step3">It measures the gap between the two, giving less weight to tones that always vary. If the gap is past the limit, the crest breaks and the parts that changed turn red.</p>
+            <p data-t="drawing">The plate is a drawing of the result. Nobody filmed a real one. The machine's usual tones make the even shapes, what changed makes the uneven ones, and the score sets how far the crest breaks. The colours come from maki-e, Japanese lacquer with gold powder sprinkled on it.</p>
+            <figure class="chart" id="chart" hidden>
+              <figcaption>
+                <span class="key clip" id="key-clip"></span>
+                <span class="key usual" data-t="key_normal">The most similar normal recording</span>
+              </figcaption>
+              <div class="plot">
+                <div class="band" id="chart-band"></div>
+                <svg id="lines" viewBox="0 0 127 100" preserveAspectRatio="none" role="img"><path id="line-normal"/><path id="line-clip"/></svg>
+                <ol class="tones" id="tones" aria-hidden="true"></ol>
+              </div>
+              <p data-t="chart_note">Higher on the chart is louder. Low tones are on the left and high tones on the right.</p>
+            </figure>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <div class="floor" id="floor">
+    <section class="results" id="results">
+      <h2 data-t="results">How well it works</h2>
+      <p class="lead" data-t="results_note">It beats the official baseline on all four types, but it still misses more than half of the pump and valve faults. A stronger detector is the next step.</p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col" data-t="kind">Machine</th>
+            <th scope="col" data-t="caught">Faults caught</th>
+            <th scope="col" data-t="false_alarms">False alarms</th>
+            <th scope="col" data-t="auc">AUC</th>
+            <th scope="col" data-t="official">Official baseline</th>
+          </tr>
+        </thead>
+        <tbody id="table"></tbody>
+      </table>
+      <p data-t="results_intro">Each dot is 1 recording in 100, and a red dot set off the alarm. I tested on recordings I didn't use for choosing settings. AUC shows how well it separates faulty from normal: 50% is guessing and 100% is perfect.</p>
+    </section>
+
+    <section class="next">
+      <h2 data-t="next">The idea I'm testing next</h2>
+      <p class="lead" data-t="next_intro">When a noisy compressor starts nearby, every machine sounds different, and a simple detector gives false alarms. Checking the sister machines first could prevent that. This part isn't built yet.</p>
+      <div class="cases">
+        <div>
+          <div class="sisters" data-broken="1" aria-hidden="true"><canvas></canvas><canvas></canvas><canvas></canvas><canvas></canvas></div>
+          <p data-t="case_one">One crest breaks. The problem is probably that machine, so raise the alarm.</p>
+        </div>
+        <div>
+          <div class="sisters" data-broken="4" aria-hidden="true"><canvas></canvas><canvas></canvas><canvas></canvas><canvas></canvas></div>
+          <p data-t="case_all">All four break. It's probably the room, so adjust the limit.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p><span data-t="made_by">A final-year project by Eswar Suravarapu.</span> <a href="https://github.com/eswar-suravarapu582/machinesense" data-t="read_code">Read the code and the problem log</a></p>
+      <p><span data-t="credit">The recordings come from DCASE 2020 Task 2 and the MIMII dataset, and the samples were picked at random.</span> <a href="https://zenodo.org/records/3678171">Zenodo</a>, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></p>
+    </footer>
+  </div>
+
+  <article class="report" id="paper" aria-hidden="true"></article>
+</body>
+</html>

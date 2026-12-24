@@ -58,3 +58,23 @@ On the `report` clips, valves went from 10% to 30% and fans from 24% to 56%. We 
 **The Japanese report ran off the page.** The PDF library breaks lines at spaces, and Japanese has none. We now break them ourselves. The Japanese text still needs a check by a Japanese speaker.
 
 **A small upload can be huge once opened.** Compressed audio can unpack to many times its size, so the demo reads only the first minute and refuses files over 10 MB.
+
+**The PDF link broke after a second click.** On the live site, pressing a report button reloaded the page, and the reload replaced the PDF with a new one. A PDF fetched a few seconds after the click could then be "not found". The report buttons no longer reload the page.
+
+### The website
+
+**The detector now runs in the browser.** The Streamlit page goes to sleep and looks like every other Streamlit page, so we built a website and rewrote the detector in JavaScript. A test runs both versions on the 32 samples, and the scores agree to within 0.1%.
+
+**A red light said "0 dB louder".** The page averaged the change over 16 tone bands, and the quieter bands cancelled out the louder ones. It now reports the band that stands out most. For slide rail 06 that is 17 dB.
+
+**The first view took 3.3 seconds on a phone.** We measured this with Lighthouse, which simulates a slow phone. The page was waiting for a 340 KB list of Japanese fonts. We now keep our own copies, cut down to the letters the site uses, and the first view takes 1.1 seconds. A test fails if a letter is missing.
+
+**Our first fix for a freeze didn't help.** The page also stopped responding for about half a second while it scored a clip. We made the calculation three times faster, but the freeze stayed. A profile showed that drawing the picture took as long as the calculation. Both now run in a background worker, so scoring no longer freezes the page.
+
+**The first design looked like slides.** It was a board of 16 lights above a stack of flat sections. We replaced it with one scene: sand on a steel plate, which gathers into a pattern as in Chladni's experiment. Our first drawing rule used every tone the same way, and a normal sound looked as random as a faulty one. Now the usual tones make only symmetrical shapes and the changes make only lopsided ones. The detector's score sets how far the pattern breaks, so a fault the detector misses still looks almost whole.
+
+**Preparing the plate froze the page.** On a simulated slow phone the page was blocked for 870 ms, because it waited for the graphics card to compile the programs that move the sand. The page now shows its answer first and asks the graphics card without waiting. The blocked time is now about 350 ms, and Lighthouse gives 92 out of 100 for speed on that phone and 100 on a computer. The old flat page scored 100 on both, so the 3D costs a few points on slow phones.
+
+**The whole page turned orange for a fault.** It was tiring to look at, and the colour hid the detail that mattered. We tried four other colour sets on the real page and chose black, gold and red, from maki-e lacquer. The background now stays the same, and red marks only what the detector finds unusual.
+
+**The plate was missing in small windows.** We had checked a few common sizes. At ten sizes, short and half-width windows showed only the answer, and a laptop window cut off the row of machines. The plate now sits beside the answer whenever the window is wider than it is tall. On phones it stays at the top while the steps scroll under it.

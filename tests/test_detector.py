@@ -3,7 +3,7 @@ import pytest
 import soundfile as sf
 
 from machinesense.detectors import NearestNeighbour
-from machinesense.features import RATE, fingerprint, load_clip
+from machinesense.features import RATE, biggest_difference, fingerprint, load_clip
 
 
 def tone(hz, seconds=1, rate=RATE):
@@ -56,3 +56,12 @@ def test_score_accounts_for_band_spread_and_spacing():
     assert narrow > wide
     near_isolated, near_crowd = detector.score([[206, 0], [-6, 0]])
     assert near_isolated < near_crowd
+
+
+def test_biggest_difference_reports_the_tone_that_stands_out():
+    normal, spread = np.zeros(128), np.ones(128)
+    clip = normal.copy()
+    clip[40], clip[41:49] = 8, -1  # one tone much louder, its neighbours a little quieter
+    low, high, louder = biggest_difference(clip, normal, spread)
+    assert louder == 8
+    assert low < high
