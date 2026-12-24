@@ -1,0 +1,48 @@
+import numpy as np
+import pytest
+import soundfile as sf
+
+from machinesense.detectors import NearestNeighbour
+from machinesense.features import RATE, fingerprint, load_clip
+
+
+def tone(hz, seconds=1, rate=RATE):
+    return np.sin(2 * np.pi * hz * np.arange(int(seconds * rate)) / rate).astype("float32")
+
+
+def test_silence_gives_usable_numbers():
+    print_ = fingerprint(np.zeros(RATE, dtype="float32"), "pump")
+    assert print_.shape == (128,)
+    assert np.isfinite(print_).all()
+
+
+def test_too_short_clip_is_refused():
+    with pytest.raises(ValueError, match="too short"):
+        fingerprint(np.zeros(100, dtype="float32"), "pump")
+
+
+def test_higher_tone_lands_in_a_higher_band():
+    assert fingerprint(tone(400), "pump").argmax() < fingerprint(tone(4000), "pump").argmax()
+
+
+def test_stereo_and_other_rates_are_converted(tmp_path):
+    file = tmp_path / "stereo.wav"
+    sf.write(file, np.column_stack([tone(1000, rate=44100)] * 2), 44100)
+    audio = load_clip(file)
+    assert audio.shape == (RATE,)
+    assert fingerprint(audio, "pump").argmax() == fingerprint(tone(1000), "pump").argmax()
+
+
+def test_strange_sound_scores_higher():
+    detector = NearestNeighbour().fit([fingerprint(tone(hz), "pump") for hz in (400, 410, 420)])
+    normal, strange = detector.score([fingerprint(tone(405), "pump"), fingerprint(tone(3000), "pump")])
+    assert strange > normal
+
+
+def test_a_short_click_shows_up_only_for_bursty_machines():
+    quiet = 0.001 * tone(400, seconds=10)
+    click = quiet.copy()
+    click[:RATE] += tone(3000)  # one second out of ten
+    band = fingerprint(tone(3000), "pump").argmax()
+    change = {t: (fingerprint(click, t) - fingerprint(quiet, t))[band] for t in ("pump", "valve")}
+    assert change["valve"] > 2 * change["pump"]

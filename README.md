@@ -2,7 +2,7 @@
 
 A worn bearing usually sounds wrong before it fails. MachineSense listens to a machine, compares it with recordings of the same machine running normally, and raises an alarm when the sound drifts too far from them. It trains on normal recordings only, because faulty ones are rare in a real factory.
 
-I'm building this as a final-year project. It covers four kinds of factory machine: pumps, valves, slide rails and industrial fans. Nothing is trained yet, so there are no results to show.
+I'm building this as a final-year project. It covers four kinds of factory machine: pumps, valves, slide rails and industrial fans. The first detector works, and its results are below. The peer check, which is the main idea, comes later.
 
 ## The question
 
@@ -11,6 +11,23 @@ Detectors like this give false alarms when the surroundings change. If a noisy c
 My idea is to check the sister machines before adapting. If the other pumps changed at the same time, the cause is probably the room, and the limit can move. If only one pump changed, the limit stays where it is and the alarm goes off.
 
 I'll test this against a fixed limit, one that always adapts and one that adapts after a delay, counting false alarms, missed faults and how long each one takes to notice a fault. The dataset has no real timeline, so the gradual changes will be simulated.
+
+## Results so far
+
+The first detector turns each clip into 128 numbers, one loudness per tone band, and measures the distance to the closest normal clip. Pumps and fans run steadily, so it uses the average loudness. Slide rails and valves move in bursts, so it uses their loud moments (the 95th percentile).
+
+These are average AUCs over four machines of each kind, where 50% is guessing and 100% is perfect:
+
+| Machine | All test clips | Unseen half | Official DCASE baseline |
+|---|---|---|---|
+| Slide rails | 89.1% | 89.2% | 84.8% |
+| Pumps | 85.2% | 84.8% | 72.9% |
+| Fans | 79.3% | 77.3% | 65.8% |
+| Valves | 75.9% | 74.9% | 66.3% |
+
+I chose between the average and the loud moments by looking at half of the test clips, which the official baseline didn't do. The "unseen half" column covers only clips that played no part in that choice. All 16 machines are in [`nearest_neighbour_auc.csv`](results/tables/nearest_neighbour_auc.csv).
+
+One clip takes about 8 ms from file to score on a single core of a Ryzen 7 6800H laptop with other programs open, using 164 MB of memory at most ([details](results/tables/nearest_neighbour_speed.json)).
 
 ## Data
 
@@ -31,7 +48,7 @@ The recordings are the pumps, valves, slide rails and fans from the [DCASE 2020 
 ## Plan
 
 - [x] Download, check and split the recordings
-- [ ] Simple detector: average log-mel spectrum and nearest neighbour
+- [x] Simple detector: log-mel fingerprint and nearest neighbour
 - [ ] Web demo in English and Japanese
 - [ ] Autoencoder and a pretrained model (BEATs), compared with the [official baseline](https://dcase.community/challenge2020/task-unsupervised-detection-of-anomalous-sounds)
 - [ ] Peer check against the other three alarm rules
@@ -47,6 +64,7 @@ python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements-dev.txt
 python -m scripts.prepare_data
+python -m scripts.evaluate
 pytest
 ```
 
@@ -55,7 +73,7 @@ pytest
 | Folder | Contents |
 |---|---|
 | `machinesense/` | The Python package |
-| `scripts/` | Commands to run, starting with `prepare_data` |
+| `scripts/` | `prepare_data`, `evaluate` and `benchmark` |
 | `tests/` | Automatic checks |
 | `data/` | The dataset on Linux and Mac, and computed features, all kept out of Git |
 | `notebooks/` | Experiments, numbered in the order I ran them |
