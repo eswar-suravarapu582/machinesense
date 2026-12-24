@@ -7,14 +7,20 @@ import soundfile as sf
 RATE = 16000
 FRAME = 1024  # 64 ms, with half of it overlapping the next frame: same as the DCASE baseline
 HOP = 512
+MAX_SECONDS = 60
 BURSTY = {"slider", "valve"}
 MEL = librosa.filters.mel(sr=RATE, n_fft=FRAME, n_mels=128)
 
 
 def load_clip(file):
-    """Read a sound file as mono at 16 kHz."""
-    audio, rate = sf.read(file, dtype="float32", always_2d=True)
+    """Read up to a minute of a sound file as mono at 16 kHz."""
+    with sf.SoundFile(file) as f:
+        # A small compressed upload can unpack into gigabytes, so cap what we read
+        frames = min(MAX_SECONDS * f.samplerate, 20_000_000 // f.channels)
+        audio, rate = f.read(frames, dtype="float32", always_2d=True), f.samplerate
     audio = audio.mean(axis=1)
+    if not np.isfinite(audio).all():
+        raise ValueError("Clip contains invalid samples")
     return audio if rate == RATE else librosa.resample(audio, orig_sr=rate, target_sr=RATE)
 
 
@@ -36,3 +42,11 @@ def fingerprint(audio, machine_type):
     if machine_type in BURSTY:
         return np.percentile(bands, 95, axis=1)
     return bands.mean(axis=1)
+
+
+def biggest_difference(clip, normal, spread, width=16):
+    """Where a clip differs most from a normal one: (lowest Hz, highest Hz, dB louder)."""
+    difference = clip - normal
+    start = np.convolve((difference / spread) ** 2, np.ones(width), mode="valid").argmax()
+    edges = librosa.mel_frequencies(n_mels=len(MEL) + 2, fmax=RATE / 2)
+    return edges[start], edges[start + width + 1], difference[start : start + width].mean()

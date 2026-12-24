@@ -1,4 +1,4 @@
-# The dataset is 1.4 GB, so it stays on my machine
+# The dataset is about 5 GB, so it stays on my machine
 data/raw/*
 data/processed/*
 !data/raw/.gitkeep

@@ -14,20 +14,41 @@ I'll test this against a fixed limit, one that always adapts and one that adapts
 
 ## Results so far
 
-The first detector turns each clip into 128 numbers, one loudness per tone band, and measures the distance to the closest normal clip. Pumps and fans run steadily, so it uses the average loudness. Slide rails and valves move in bursts, so it uses their loud moments (the 95th percentile).
+The first detector turns each clip into 128 numbers, one loudness per tone band, and measures the distance to the closest normal clip. Pumps and fans run steadily, so it uses the average loudness. Slide rails and valves move in bursts, so it uses their loud moments (the 95th percentile). It also allows for bands that normally vary a lot, and for normal sounds that are rare.
 
 These are average AUCs over four machines of each kind, where 50% is guessing and 100% is perfect:
 
-| Machine | All test clips | Unseen half | Official DCASE baseline |
+| Machine | All test clips | Report half | Official DCASE baseline |
 |---|---|---|---|
-| Slide rails | 89.1% | 89.2% | 84.8% |
-| Pumps | 85.2% | 84.8% | 72.9% |
-| Fans | 79.3% | 77.3% | 65.8% |
-| Valves | 75.9% | 74.9% | 66.3% |
+| Slide rails | 91.2% | 90.4% | 84.8% |
+| Fans | 88.6% | 86.6% | 65.8% |
+| Pumps | 87.1% | 86.9% | 72.9% |
+| Valves | 80.1% | 79.2% | 66.3% |
 
-I chose between the average and the loud moments by looking at half of the test clips, which the official baseline didn't do. The "unseen half" column covers only clips that played no part in that choice. All 16 machines are in [`nearest_neighbour_auc.csv`](results/tables/nearest_neighbour_auc.csv).
+I chose the settings by comparing scores on half of the test clips, which the official baseline didn't do. The "report half" column covers only the other half. All 16 machines are in [`nearest_neighbour_auc.csv`](results/tables/nearest_neighbour_auc.csv).
 
-One clip takes about 8 ms from file to score on a single core of a Ryzen 7 6800H laptop with other programs open, using 164 MB of memory at most ([details](results/tables/nearest_neighbour_speed.json)).
+A good AUC doesn't mean the alarm catches everything. With the limit set so that about 5% of normal clips cross it, this is what happens on the report half:
+
+| Machine | Faults caught | False alarms |
+|---|---|---|
+| Slide rails | 76% | 11% |
+| Fans | 56% | 7% |
+| Pumps | 43% | 6% |
+| Valves | 30% | 7% |
+
+So it still misses most valve faults. The next detectors have to improve on that ([all machines](results/tables/alarm_limit_check.csv)).
+
+One clip takes about 4 ms from file to score on a single core of a Ryzen 7 6800H laptop, and up to twice that when the laptop is busy. It uses 166 MB of memory at most ([details](results/tables/nearest_neighbour_speed.json)).
+
+## Web demo
+
+The demo runs in English and Japanese. Pick one of the 16 machines and play it a sample or your own file. It shows the verdict, the tones that changed, what to check first, and an incident report as PDF and CSV.
+
+```powershell
+streamlit run app.py
+```
+
+It works without the dataset, because the `demo/` folder has everything it needs. The samples were picked at random, so the detector gets some of them wrong, and the page says so when it does. It knows only these 16 machines and will probably call any other machine unusual.
 
 ## Data
 
@@ -73,7 +94,8 @@ pytest
 | Folder | Contents |
 |---|---|
 | `machinesense/` | The Python package |
-| `scripts/` | `prepare_data`, `evaluate` and `benchmark` |
+| `scripts/` | `prepare_data`, `evaluate`, `benchmark` and `build_demo` |
+| `demo/` | Sample clips, fingerprints and alarm limits for the web demo |
 | `tests/` | Automatic checks |
 | `data/` | The dataset on Linux and Mac, and computed features, all kept out of Git |
 | `notebooks/` | Experiments, numbered in the order I ran them |
@@ -83,4 +105,4 @@ pytest
 
 ## License
 
-The code is under the [MIT License](LICENSE). The DCASE recordings have their own license, CC BY-NC-SA 4.0.
+The code is under the [MIT License](LICENSE). The DCASE recordings have their own license, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). It also covers the `demo/` folder, which holds 32 of the recordings, converted to FLAC, and fingerprints made from the others.

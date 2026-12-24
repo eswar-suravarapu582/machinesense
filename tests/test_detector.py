@@ -46,3 +46,13 @@ def test_a_short_click_shows_up_only_for_bursty_machines():
     band = fingerprint(tone(3000), "pump").argmax()
     change = {t: (fingerprint(click, t) - fingerprint(quiet, t))[band] for t in ("pump", "valve")}
     assert change["valve"] > 2 * change["pump"]
+
+
+def test_score_accounts_for_band_spread_and_spacing():
+    # Band 0 normally varies ten times more than band 1. The last clip is normal but isolated.
+    normal = np.array([[0, 0], [10, 1], [20, 0], [30, 1], [200, 0]], dtype=float)
+    detector = NearestNeighbour().fit(normal)
+    wide, narrow = detector.score([[5, 0], [0, 5]])
+    assert narrow > wide
+    near_isolated, near_crowd = detector.score([[206, 0], [-6, 0]])
+    assert near_isolated < near_crowd

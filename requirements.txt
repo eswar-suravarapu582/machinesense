@@ -4,3 +4,4 @@ matplotlib
 librosa
 soundfile
 scikit-learn
+streamlit

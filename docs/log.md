@@ -34,3 +34,27 @@ Our first idea was to give the detector both. On the same clips that averaged 78
 **The scoring got stuck.** One comparison ran for over five minutes when it should have taken half a minute. Eight worker processes had each started 16 math threads on an 8-core processor, so they mostly waited for each other. Each worker now uses one thread.
 
 **The speed test gave two answers.** The first run measured 4.5 ms per clip and a later one 8.1 ms. The new step adds only about 0.4 ms. Loading the file and computing the spectrogram had slowed down too, because the laptop was busier. We report the slower number. The comparison in step 4 needs all detectors timed in one session.
+
+## Step 3: web demo
+
+**A good AUC hid a weak alarm.** To show a verdict, the demo needs an alarm limit. With the limit set so that about 5% of normal clips cross it, the step 2 detector caught only 10% of valve faults and 24% of fan faults on the `report` clips. AUC looks at every possible limit, so it hadn't shown this.
+
+A few normal clips are unusual themselves and push the limit up for everyone. We tried ten versions on the `tune` clips and kept the best one. It makes two changes:
+
+1. Divide each tone band by how much it normally varies.
+2. Divide the distance by how far the matched normal clip is from its own closest neighbour.
+
+| On `tune` clips | AUC | Faults caught | False alarms |
+|---|---|---|---|
+| Step 2 detector | 82.6% | 36% | 6% |
+| Both changes | 87.5% | 53% | 5% |
+
+On the `report` clips, valves went from 10% to 30% and fans from 24% to 56%. We had already seen the old detector's `report` results by then. They told us there was a problem, but the choice between versions used only `tune`.
+
+**Some samples show the detector failing.** It gets 10 of the 32 samples wrong. We picked them at random and kept them, and the page says when the verdict is wrong.
+
+**The detector can't name the fault.** The dataset doesn't say what was wrong in each clip. The list of things to check comes from the MIMII paper's table of faults for each machine type, and the page says so.
+
+**The Japanese report ran off the page.** The PDF library breaks lines at spaces, and Japanese has none. We now break them ourselves. The Japanese text still needs a check by a Japanese speaker.
+
+**A small upload can be huge once opened.** Compressed audio can unpack to many times its size, so the demo reads only the first minute and refuses files over 10 MB.

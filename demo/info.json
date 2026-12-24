@@ -1,0 +1,118 @@
+{
+ "limits": {
+  "fan/id_00": {
+   "limit": 1.86,
+   "caught": 33,
+   "false_alarms": 8
+  },
+  "fan/id_02": {
+   "limit": 1.967,
+   "caught": 50,
+   "false_alarms": 4
+  },
+  "fan/id_04": {
+   "limit": 1.938,
+   "caught": 45,
+   "false_alarms": 12
+  },
+  "fan/id_06": {
+   "limit": 2.067,
+   "caught": 97,
+   "false_alarms": 4
+  },
+  "pump/id_00": {
+   "limit": 1.912,
+   "caught": 42,
+   "false_alarms": 10
+  },
+  "pump/id_02": {
+   "limit": 2.349,
+   "caught": 13,
+   "false_alarms": 0
+  },
+  "pump/id_04": {
+   "limit": 2.062,
+   "caught": 46,
+   "false_alarms": 0
+  },
+  "pump/id_06": {
+   "limit": 1.683,
+   "caught": 73,
+   "false_alarms": 12
+  },
+  "slider/id_00": {
+   "limit": 1.654,
+   "caught": 87,
+   "false_alarms": 8
+  },
+  "slider/id_02": {
+   "limit": 1.873,
+   "caught": 53,
+   "false_alarms": 16
+  },
+  "slider/id_04": {
+   "limit": 1.594,
+   "caught": 89,
+   "false_alarms": 8
+  },
+  "slider/id_06": {
+   "limit": 1.558,
+   "caught": 76,
+   "false_alarms": 12
+  },
+  "valve/id_00": {
+   "limit": 1.851,
+   "caught": 24,
+   "false_alarms": 8
+  },
+  "valve/id_02": {
+   "limit": 1.655,
+   "caught": 47,
+   "false_alarms": 10
+  },
+  "valve/id_04": {
+   "limit": 2.083,
+   "caught": 15,
+   "false_alarms": 2
+  },
+  "valve/id_06": {
+   "limit": 1.591,
+   "caught": 35,
+   "false_alarms": 6
+  }
+ },
+ "samples": {
+  "fan-id_00-normal.flac": "fan/test/normal_id_00_00000089.wav",
+  "fan-id_00-anomaly.flac": "fan/test/anomaly_id_00_00000063.wav",
+  "fan-id_02-normal.flac": "fan/test/normal_id_02_00000081.wav",
+  "fan-id_02-anomaly.flac": "fan/test/anomaly_id_02_00000119.wav",
+  "fan-id_04-normal.flac": "fan/test/normal_id_04_00000027.wav",
+  "fan-id_04-anomaly.flac": "fan/test/anomaly_id_04_00000010.wav",
+  "fan-id_06-normal.flac": "fan/test/normal_id_06_00000018.wav",
+  "fan-id_06-anomaly.flac": "fan/test/anomaly_id_06_00000284.wav",
+  "pump-id_00-normal.flac": "pump/test/normal_id_00_00000055.wav",
+  "pump-id_00-anomaly.flac": "pump/test/anomaly_id_00_00000119.wav",
+  "pump-id_02-normal.flac": "pump/test/normal_id_02_00000072.wav",
+  "pump-id_02-anomaly.flac": "pump/test/anomaly_id_02_00000096.wav",
+  "pump-id_04-normal.flac": "pump/test/normal_id_04_00000081.wav",
+  "pump-id_04-anomaly.flac": "pump/test/anomaly_id_04_00000082.wav",
+  "pump-id_06-normal.flac": "pump/test/normal_id_06_00000038.wav",
+  "pump-id_06-anomaly.flac": "pump/test/anomaly_id_06_00000098.wav",
+  "slider-id_00-normal.flac": "slider/test/normal_id_00_00000076.wav",
+  "slider-id_00-anomaly.flac": "slider/test/anomaly_id_00_00000123.wav",
+  "slider-id_02-normal.flac": "slider/test/normal_id_02_00000080.wav",
+  "slider-id_02-anomaly.flac": "slider/test/anomaly_id_02_00000214.wav",
+  "slider-id_04-normal.flac": "slider/test/normal_id_04_00000019.wav",
+  "slider-id_04-anomaly.flac": "slider/test/anomaly_id_04_00000116.wav",
+  "slider-id_06-normal.flac": "slider/test/normal_id_06_00000088.wav",
+  "slider-id_06-anomaly.flac": "slider/test/anomaly_id_06_00000051.wav",
+  "valve-id_00-normal.flac": "valve/test/normal_id_00_00000087.wav",
+  "valve-id_00-anomaly.flac": "valve/test/anomaly_id_00_00000110.wav",
+  "valve-id_02-normal.flac": "valve/test/normal_id_02_00000076.wav",
+  "valve-id_02-anomaly.flac": "valve/test/anomaly_id_02_00000037.wav",
+  "valve-id_04-normal.flac": "valve/test/normal_id_04_00000057.wav",
+  "valve-id_04-anomaly.flac": "valve/test/anomaly_id_04_00000107.wav",
+  "valve-id_06-normal.flac": "valve/test/normal_id_06_00000001.wav",
+  "valve-id_06-anomaly.flac": "valve/test/anomaly_id_06_00000106.wav"
+ }
+}
