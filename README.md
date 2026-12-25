@@ -1,5 +1,7 @@
 # MachineSense
 
+**Try it in your browser: [English](https://eswar-suravarapu582.github.io/machinesense/?lang=en) or [日本語](https://eswar-suravarapu582.github.io/machinesense/?lang=ja).**
+
 A worn bearing usually sounds wrong before it fails. MachineSense listens to a machine, compares it with recordings of the same machine running normally, and raises an alarm when the sound drifts too far from them. It trains on normal recordings only, because faulty ones are rare in a real factory.
 
 I'm building this as a final-year project. It covers four kinds of factory machine: pumps, valves, slide rails and industrial fans. Three detectors work, and their results are below. The peer check, which is the main idea, comes later.
@@ -36,7 +38,9 @@ The percentages are average AUCs over four machines of each kind, where 50% is g
 | Time per clip, RTX 3050 | not needed | 4.8 to 5.5 ms | 34 ms | |
 | Memory at most, on the processor | 166 MB | 723 MB | 1,403 MB | |
 
-My autoencoder is within 2.3 points of the official one for every kind of machine, so comparing with the baseline is fair. BEATs is the best on slide rails, pumps and valves. The simple detector is still better on fans, and I don't know why yet.
+My autoencoder is within 2.3 points of the official one for every kind of machine, so my data and scoring match the official setup. I trained it once, and another random start could move its scores a little. BEATs is the best on slide rails, pumps and valves. The simple detector is still better on fans, and I don't know why yet.
+
+The baseline is an easy target. It came 93rd of 117 entries in the [2020 challenge](https://dcase.community/challenge2020/task-unsupervised-detection-of-anomalous-sounds-results). On these same test clips the winner averaged 91.0%, and the best of the top ten reached 96.9%. BEATs, which came out two years later, gets 88.9% here. The baseline also learns one network for all four machines of a kind, while the simple detector and BEATs compare each machine only with its own recordings. The challenge allowed both, but part of the gain may come from that.
 
 I chose the settings of the simple detector and BEATs by comparing scores on half of the test clips, which the official baseline didn't do. The "report half" row covers only the other half. All 16 machines are in the tables for the [simple detector](results/tables/nearest_neighbour_auc.csv), the [autoencoder](results/tables/autoencoder_auc.csv) and [BEATs](results/tables/beats_auc.csv).
 
@@ -49,13 +53,11 @@ A good AUC doesn't mean the alarm catches everything. With the limit set so that
 | Pumps | 43% / 6% | 24% / 6% | 59% / 11% |
 | Valves | 30% / 7% | 6% / 9% | 45% / 6% |
 
-BEATs catches more valve faults than the simple detector but still misses over half. On pumps it also catches more, with about twice as many false alarms.
+BEATs catches more valve faults than the simple detector but still misses over half. On pumps it also catches more, with about twice as many false alarms. The false alarms come out at 5% to 11% and not exactly 5%, probably in part because each limit is set from only 44 to 97 normal clips.
 
 The times run from reading the file to getting the score, measured on a laptop with a Ryzen 7 6800H. They changed a little from run to run even when the laptop was quiet, so the table gives the range over [every run](results/tables/speed_runs.csv). BEATs takes roughly 150 times as long as the simple detector on one core. A machine sends a new 10-second clip every 10 seconds, so with half the time kept spare, one core can follow 6 or 7 machines with BEATs and the graphics card over 130. The website and the demo use the simple detector, because BEATs is also a 363 MB download.
 
 ## Web demo
-
-**Try it: [English](https://eswar-suravarapu582.github.io/machinesense/?lang=en) or [日本語](https://eswar-suravarapu582.github.io/machinesense/?lang=ja).**
 
 [![A black steel plate where gold sand forms a broken pattern, next to the question "Does this machine sound healthy?" and the answer "Unusual"](site/share.png)](https://eswar-suravarapu582.github.io/machinesense/)
 
@@ -140,10 +142,9 @@ python -m scripts.evaluate autoencoder
 | `site/` | The website, with the detector rewritten in JavaScript |
 | `tests/` | Automatic checks |
 | `data/` | The dataset on Linux and Mac, and computed features, all kept out of Git |
-| `notebooks/` | Experiments, numbered in the order I ran them |
 | `results/` | Tables and figures |
 | `docs/papers/` | Notes on related papers |
-| `pipeline/` | The live version |
+| `pipeline/` | Empty for now. The live version will go here |
 
 ## License
 

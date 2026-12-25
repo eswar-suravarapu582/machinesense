@@ -98,6 +98,8 @@ At the alarm limit it catches 45% of valve faults, up from 30%, but only 37% of 
 
 **Our autoencoder matches the official one.** We copied the DCASE baseline to check our own data and scoring. It scored 65.9% on fans, 73.1% on pumps, 87.0% on slide rails and 67.1% on valves, all within 2.3 points of the published numbers. Both other detectors beat it on every type.
 
+**Beating the baseline isn't much to be proud of.** We first compared our scores only with the official baseline, which came 93rd of 117 entries in 2020. On the same test clips the winner averaged 91.0% over these four types, and the best of the top ten 96.9%. BEATs gets 88.9%, which is higher than 88 of the 115 entries that published these scores. The README now says this next to the table.
+
 **It caught no faults at all on valve 02.** It gave no false alarms there either, which looked like a bug. The alarm limit comes from only 61 normal clips, and three of them scored so high that the limit ended up above every test clip. The faulty clips also scored almost the same as the normal ones. The score is an average over 10 seconds, so a short click may get lost in it. A limit set from so few clips is fragile, and step 5 has to deal with that.
 
 **The first speed numbers were useless.** We took them while other programs were running, and BEATs needed 2.6 seconds per clip. Later we waited until the laptop was quiet and ran every test twice. BEATs now takes about 0.64 seconds on one core and 0.034 on the graphics card. Part of the gain comes from stopping at layer 6, and the rest is probably from the quiet laptop.

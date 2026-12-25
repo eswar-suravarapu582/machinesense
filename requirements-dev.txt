@@ -1,5 +1,4 @@
 -r requirements.txt
-jupyter
 pytest
 psutil
 fonttools
