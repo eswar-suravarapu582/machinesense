@@ -1,9 +1,9 @@
 {
   "computer": "laptop, AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD, one core",
-  "clips": 500,
-  "ms_per_clip_median": 4.13,
-  "ms_per_clip_95th_percentile": 5.32,
-  "clips_per_second": 242.4,
-  "peak_memory_mb": 166,
-  "machines_per_core": 940
+  "clips": 7796,
+  "ms_per_clip_median": 3.72,
+  "ms_per_clip_95th_percentile": 4.52,
+  "clips_per_second": 268.6,
+  "peak_memory_mb": 165,
+  "machines_per_core": 1106
 }

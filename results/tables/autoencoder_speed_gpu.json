@@ -1,0 +1,10 @@
+{
+  "computer": "laptop, AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD, one core, NVIDIA GeForce RTX 3050 Laptop GPU",
+  "clips": 5251,
+  "ms_per_clip_median": 5.47,
+  "ms_per_clip_95th_percentile": 7.0,
+  "clips_per_second": 182.7,
+  "peak_memory_mb": 1280,
+  "graphics_memory_mb": 50,
+  "machines_per_card": 714
+}

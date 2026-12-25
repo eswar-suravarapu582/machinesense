@@ -4,3 +4,5 @@ pytest
 psutil
 fonttools
 brotli
+torch
+torchaudio

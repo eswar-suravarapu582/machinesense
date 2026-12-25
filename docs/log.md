@@ -78,3 +78,49 @@ On the `report` clips, valves went from 10% to 30% and fans from 24% to 56%. We 
 **The whole page turned orange for a fault.** It was tiring to look at, and the colour hid the detail that mattered. We tried four other colour sets on the real page and chose black, gold and red, from maki-e lacquer. The background now stays the same, and red marks only what the detector finds unusual.
 
 **The plate was missing in small windows.** We had checked a few common sizes. At ten sizes, short and half-width windows showed only the answer, and a laptop window cut off the row of machines. The plate now sits beside the answer whenever the window is wider than it is tall. On phones it stays at the top while the steps scroll under it.
+
+## Step 4: better detectors
+
+**BEATs gave no usable numbers at first.** We ran it in half precision, which is meant to be faster on a graphics card. Every number came out as NaN, starting from its first layer. A check stopped the run on the first recordings. Full precision works and was just as fast here, so we use that.
+
+**The last layers of BEATs aren't the best ones.** It has 12 layers. On the `tune` clips we compared all of them, with three ways to squeeze 10 seconds into one set of numbers: the average, the loudest moment, and how much each number varies. Layer 6 did best overall, with the average for pumps and fans and the variation for slide rails and valves. It scored 89.6%, and the simple detector scored 87.7% on the same clips. Stopping at layer 6 also skips half of the work.
+
+**BEATs is better for three types and worse for fans.** These are average AUCs on the `report` clips:
+
+| | Simple | BEATs |
+|---|---|---|
+| Fans | 86.6% | 83.5% |
+| Pumps | 86.9% | 89.6% |
+| Slide rails | 90.4% | 92.5% |
+| Valves | 79.2% | 87.3% |
+
+At the alarm limit it catches 45% of valve faults, up from 30%, but only 37% of fan faults, down from 56%. We don't know yet why fans got worse. Fan 04 lost the most, from 89.1% to 80.4%, and fan 00 stayed about the same.
+
+**Our autoencoder matches the official one.** We copied the DCASE baseline to check our own data and scoring. It scored 65.9% on fans, 73.1% on pumps, 87.0% on slide rails and 67.1% on valves, all within 2.3 points of the published numbers. Both other detectors beat it on every type.
+
+**It caught no faults at all on valve 02.** It gave no false alarms there either, which looked like a bug. The alarm limit comes from only 61 normal clips, and three of them scored so high that the limit ended up above every test clip. The faulty clips also scored almost the same as the normal ones. The score is an average over 10 seconds, so a short click may get lost in it. A limit set from so few clips is fragile, and step 5 has to deal with that.
+
+**The first speed numbers were useless.** We took them while other programs were running, and BEATs needed 2.6 seconds per clip. Later we waited until the laptop was quiet and ran every test twice. BEATs now takes about 0.64 seconds on one core and 0.034 on the graphics card. Part of the gain comes from stopping at layer 6, and the rest is probably from the quiet laptop.
+
+**The simple detector's time wouldn't settle.** Two runs on a quiet laptop gave 4.2 and 3.7 ms. We blamed the test for being too short, about two seconds, and timed everything for 30 seconds instead. The gap stayed: 4.3 and 3.7 ms. So that guess was wrong. Over seven runs it was between 3.7 and 5.0 ms, and we report the range. The laptop may be changing its processor speed by itself, but we haven't checked.
+
+**The graphics card hardly helps the autoencoder.** It takes 5.3 to 5.6 ms per clip on the processor and 4.8 to 5.5 ms on the card. The simple detector already needs about 4 ms, mostly to read the file and measure the tones, and the autoencoder has to do that too. BEATs is a much bigger model, so for it the card is about 19 times faster.
+
+## Before step 5: a small test of the sister-machine idea
+
+We tested the idea early, before building it properly. The pass rules were written down first. Each of the four machine types got ten simulated timelines at each noise level, using the simple detector and only `tune` faults. The same noise was added to all four machines, and one machine slowly got worse. Every rule was set to alarm in about 1% of quiet hours.
+
+| Average of the four types, medium noise (-5 dB) | False alarms in noise | Slow faults still alarming at the end | Faults caught during noise |
+|---|---|---|---|
+| Fixed limit | 62% | 70% | 92% |
+| Always adapts | 7% | 0% | 0% |
+| Delayed | 23% | 0% | 5% |
+| Vote | 10% | 70% | 42% |
+| Subtract | 7% | 62% | 25% |
+| Sister machines control the limit | 4% | 70% | 22% |
+
+**Passed:** in medium and loud noise, the sister machines were raised in 83% to 99.8% of the hours when a machine crossed its limit. The new rule cut false alarms by far more than half and kept the slow faults.
+
+**Not passed everywhere:** the new rule had to beat both vote and subtract. It did in loud noise (0 dB). In medium noise it had fewer false alarms but caught fewer faults during the noise than vote. In quiet noise (-10 dB) the simpler rules were better.
+
+**Limits of this test:** with 40 timelines per level, the fault percentages can be off by 10 points or more. The fixed limit looks good during noise only because it alarms most of the time. The delayed rule often did alarm at first and then went quiet, so step 5 should count first alarms too.

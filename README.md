@@ -2,7 +2,7 @@
 
 A worn bearing usually sounds wrong before it fails. MachineSense listens to a machine, compares it with recordings of the same machine running normally, and raises an alarm when the sound drifts too far from them. It trains on normal recordings only, because faulty ones are rare in a real factory.
 
-I'm building this as a final-year project. It covers four kinds of factory machine: pumps, valves, slide rails and industrial fans. The first detector works, and its results are below. The peer check, which is the main idea, comes later.
+I'm building this as a final-year project. It covers four kinds of factory machine: pumps, valves, slide rails and industrial fans. Three detectors work, and their results are below. The peer check, which is the main idea, comes later.
 
 ## The question
 
@@ -10,35 +10,48 @@ Detectors like this give false alarms when the surroundings change. If a noisy c
 
 My idea is to check the sister machines before adapting. If the other pumps changed at the same time, the cause is probably the room, and the limit can move. If only one pump changed, the limit stays where it is and the alarm goes off.
 
+Comparing a machine with others like it isn't new. It has been done with motors, buses and district heating. I haven't found a paper that uses the other machines to decide when an alarm limit may move, or one that does it with sound ([notes](docs/papers/sister-machines.md)).
+
 I'll test this against a fixed limit, one that always adapts and one that adapts after a delay, counting false alarms, missed faults and how long each one takes to notice a fault. The dataset has no real timeline, so the gradual changes will be simulated.
 
 ## Results so far
 
-The first detector turns each clip into 128 numbers, one loudness per tone band, and measures the distance to the closest normal clip. Pumps and fans run steadily, so it uses the average loudness. Slide rails and valves move in bursts, so it uses their loud moments (the 95th percentile). It also allows for bands that normally vary a lot, and for normal sounds that are rare.
+I compared three detectors. All of them learn from normal recordings only.
 
-These are average AUCs over four machines of each kind, where 50% is guessing and 100% is perfect:
+- **Simple:** turns each clip into 128 numbers, one loudness per tone band, and measures the distance to the closest normal clip. Pumps and fans run steadily, so it uses the average loudness. Slide rails and valves move in bursts, so it uses their loud moments (the 95th percentile). It also allows for bands that normally vary a lot, and for normal sounds that are rare.
+- **Autoencoder:** a small neural network that learns to compress normal sound and rebuild it. A clip it rebuilds badly counts as unusual. This is a copy of the official DCASE baseline, to check that my data and scoring work the same way.
+- **BEATs:** Microsoft's audio model, already trained on about two million general clips. I don't train it further. It turns each clip into 6,144 numbers, and the simple detector's search for the closest normal clip does the rest.
 
-| Machine | All test clips | Report half | Official DCASE baseline |
-|---|---|---|---|
-| Slide rails | 91.2% | 90.4% | 84.8% |
-| Fans | 88.6% | 86.6% | 65.8% |
-| Pumps | 87.1% | 86.9% | 72.9% |
-| Valves | 80.1% | 79.2% | 66.3% |
+The percentages are average AUCs over four machines of each kind, where 50% is guessing and 100% is perfect:
 
-I chose the settings by comparing scores on half of the test clips, which the official baseline didn't do. The "report half" column covers only the other half. All 16 machines are in [`nearest_neighbour_auc.csv`](results/tables/nearest_neighbour_auc.csv).
+| | Simple | Autoencoder | BEATs | Official DCASE baseline |
+|---|---|---|---|---|
+| Slide rails | 91.2% | 87.0% | **94.5%** | 84.8% |
+| Fans | **88.6%** | 65.9% | 84.1% | 65.8% |
+| Pumps | 87.1% | 73.1% | **89.4%** | 72.9% |
+| Valves | 80.1% | 67.1% | **87.7%** | 66.3% |
+| Average | 86.8% | 73.3% | **88.9%** | 72.4% |
+| Average, report half only | 85.8% | 71.7% | **88.2%** | |
+| Time per clip, one processor core | 3.7 to 5.0 ms | 5.3 to 5.6 ms | 633 to 676 ms | |
+| Time per clip, RTX 3050 | not needed | 4.8 to 5.5 ms | 34 ms | |
+| Memory at most, on the processor | 166 MB | 723 MB | 1,403 MB | |
+
+My autoencoder is within 2.3 points of the official one for every kind of machine, so comparing with the baseline is fair. BEATs is the best on slide rails, pumps and valves. The simple detector is still better on fans, and I don't know why yet.
+
+I chose the settings of the simple detector and BEATs by comparing scores on half of the test clips, which the official baseline didn't do. The "report half" row covers only the other half. All 16 machines are in the tables for the [simple detector](results/tables/nearest_neighbour_auc.csv), the [autoencoder](results/tables/autoencoder_auc.csv) and [BEATs](results/tables/beats_auc.csv).
 
 A good AUC doesn't mean the alarm catches everything. With the limit set so that about 5% of normal clips cross it, this is what happens on the report half:
 
-| Machine | Faults caught | False alarms |
-|---|---|---|
-| Slide rails | 76% | 11% |
-| Fans | 56% | 7% |
-| Pumps | 43% | 6% |
-| Valves | 30% | 7% |
+| Faults caught / false alarms | Simple | Autoencoder | BEATs |
+|---|---|---|---|
+| Slide rails | 76% / 11% | 45% / 10% | 73% / 9% |
+| Fans | 56% / 7% | 12% / 10% | 37% / 5% |
+| Pumps | 43% / 6% | 24% / 6% | 59% / 11% |
+| Valves | 30% / 7% | 6% / 9% | 45% / 6% |
 
-So it still misses most valve faults. The next detectors have to improve on that ([all machines](results/tables/alarm_limit_check.csv)).
+BEATs catches more valve faults than the simple detector but still misses over half. On pumps it also catches more, with about twice as many false alarms.
 
-One clip takes about 4 ms from file to score on a single core of a Ryzen 7 6800H laptop, and up to twice that when the laptop is busy. It uses 166 MB of memory at most ([details](results/tables/nearest_neighbour_speed.json)).
+The times run from reading the file to getting the score, measured on a laptop with a Ryzen 7 6800H. They changed a little from run to run even when the laptop was quiet, so the table gives the range over [every run](results/tables/speed_runs.csv). BEATs takes roughly 150 times as long as the simple detector on one core. A machine sends a new 10-second clip every 10 seconds, so with half the time kept spare, one core can follow 6 or 7 machines with BEATs and the graphics card over 130. The website and the demo use the simple detector, because BEATs is also a 363 MB download.
 
 ## Web demo
 
@@ -85,7 +98,7 @@ The recordings are the pumps, valves, slide rails and fans from the [DCASE 2020 
 - [x] Download, check and split the recordings
 - [x] Simple detector: log-mel fingerprint and nearest neighbour
 - [x] Web demo in English and Japanese
-- [ ] Autoencoder and a pretrained model (BEATs), compared with the [official baseline](https://dcase.community/challenge2020/task-unsupervised-detection-of-anomalous-sounds)
+- [x] Autoencoder and a pretrained model (BEATs), compared with the [official baseline](https://dcase.community/challenge2020/task-unsupervised-detection-of-anomalous-sounds)
 - [ ] Peer check against the other three alarm rules
 - [ ] Live version with Kafka and PostgreSQL
 - [ ] Paper
@@ -103,21 +116,35 @@ python -m scripts.evaluate
 pytest
 ```
 
+The other two detectors need PyTorch. The commands above install the version for the processor. For an NVIDIA graphics card, run this before `pip install -r requirements-dev.txt`:
+
+```powershell
+pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu128
+```
+
+Then download BEATs (363 MB) and score both. The computed features take up about 1.7 GB.
+
+```powershell
+python -m scripts.prepare_beats
+python -m scripts.evaluate beats
+python -m scripts.evaluate autoencoder
+```
+
 ## Folders
 
 | Folder | Contents |
 |---|---|
 | `machinesense/` | The Python package |
-| `scripts/` | `prepare_data`, `evaluate`, `benchmark`, `build_demo`, `build_site` and `build_fonts` |
+| `scripts/` | `prepare_data`, `prepare_beats`, `evaluate`, `benchmark`, `build_demo`, `build_site` and `build_fonts` |
 | `demo/` | Sample clips, fingerprints and alarm limits for the web demo |
 | `site/` | The website, with the detector rewritten in JavaScript |
 | `tests/` | Automatic checks |
 | `data/` | The dataset on Linux and Mac, and computed features, all kept out of Git |
 | `notebooks/` | Experiments, numbered in the order I ran them |
 | `results/` | Tables and figures |
-| `docs/papers/` | Notes on papers I've read |
+| `docs/papers/` | Notes on related papers |
 | `pipeline/` | The live version |
 
 ## License
 
-The code is under the [MIT License](LICENSE). The DCASE recordings have their own license, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). It also covers the `demo/` and `site/data/` folders, which hold 32 of the recordings, converted to FLAC, and fingerprints made from the others. The fonts in `site/fonts/` are under the [SIL Open Font License](site/fonts/OFL.txt).
+The code is under the [MIT License](LICENSE). The DCASE recordings have their own license, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). It also covers the `demo/` and `site/data/` folders, which hold 32 of the recordings, converted to FLAC, and fingerprints made from the others. BEATs is Microsoft's work ([paper](https://arxiv.org/abs/2212.09058)). Its code is under the [MIT License](https://github.com/microsoft/unilm/blob/master/LICENSE) and is downloaded, not copied into this repo. The fonts in `site/fonts/` are under the [SIL Open Font License](site/fonts/OFL.txt).

@@ -1,0 +1,24 @@
+detector,runs_on,clips,ms_per_clip_median,ms_per_clip_95th_percentile,peak_memory_mb,graphics_memory_mb
+autoencoder,RTX 3050,500,5.03,6.12,1270,50
+autoencoder,RTX 3050,500,4.76,5.22,1285,50
+autoencoder,RTX 3050,5238,5.45,7.61,1268,50
+autoencoder,RTX 3050,5251,5.47,7.0,1280,50
+autoencoder,one processor core,500,5.43,5.9,723,
+autoencoder,one processor core,500,5.53,6.05,723,
+autoencoder,one processor core,5206,5.64,6.49,723,
+autoencoder,one processor core,5642,5.26,5.74,723,
+beats,RTX 3050,500,33.53,35.81,1824,300
+beats,RTX 3050,500,33.98,36.43,1824,300
+beats,RTX 3050,862,34.1,37.53,1823,300
+beats,RTX 3050,883,33.51,35.79,1824,300
+beats,one processor core,66,639.63,645.93,1402,
+beats,one processor core,66,636.83,649.9,1402,
+beats,one processor core,40,676.45,758.07,1403,
+beats,one processor core,43,633.07,637.85,1402,
+nearest_neighbour,one processor core,500,4.23,10.84,165,
+nearest_neighbour,one processor core,500,3.66,4.07,165,
+nearest_neighbour,one processor core,500,4.75,6.13,165,
+nearest_neighbour,one processor core,500,4.97,6.68,164,
+nearest_neighbour,one processor core,500,3.89,4.34,165,
+nearest_neighbour,one processor core,6845,4.33,4.96,166,
+nearest_neighbour,one processor core,7796,3.72,4.52,165,
