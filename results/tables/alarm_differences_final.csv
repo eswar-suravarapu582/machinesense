@@ -1,0 +1,10 @@
+peer_check_minus,measure,difference,low,high
+fixed,false_alarms_noise,-52.3,-55.2,-49.3
+fixed,faults_still_alarming,-1.0,-2.5,0.0
+fixed,faults_found_in_noise,16.5,9.0,24.0
+vote,false_alarms_noise,-4.8,-5.7,-3.8
+vote,faults_still_alarming,-1.5,-4.0,0.5
+vote,faults_found_in_noise,-17.0,-24.5,-9.5
+subtract,false_alarms_noise,-1.3,-2.1,-0.5
+subtract,faults_still_alarming,2.0,-0.5,4.5
+subtract,faults_found_in_noise,-11.0,-19.0,-3.5

@@ -32,6 +32,8 @@ The experiment also needs two simpler rules that already use the sister machines
 
 If either rule does as well as ours, the paper has to say so.
 
+We tested all three in step 5, and again with a better valve detector. Ours gives the fewest false alarms, but both of the others find more of the faults that grow while the room is noisy, and subtract gives almost as few false alarms ([log](../log.md)).
+
 ## Still to check
 
 - Read TRANTOR in full, mainly how it combines the two answers and how small its groups are. The publisher's page needs library access.
