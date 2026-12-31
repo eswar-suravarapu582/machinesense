@@ -4,7 +4,7 @@
 
 A worn bearing usually sounds wrong before it fails. MachineSense listens to a machine, compares it with recordings of the same machine running normally, and raises an alarm when the sound drifts too far from them. It trains on normal recordings only, because faulty ones are rare in a real factory.
 
-I'm building this as a final-year project. It covers four kinds of factory machine: pumps, valves, slide rails and industrial fans. Three detectors work, and I have tested the main idea, the peer check, on simulated days. In a noisy room it cut false alarms from 56% of the hours to 4%. Two simpler rules still find more of the faults that grow during the noise. A [live version](#live-version) runs the same rules on a stream of clips, with Kafka and PostgreSQL.
+I'm building this as a final-year project. It covers four kinds of factory machine: pumps, valves, slide rails and industrial fans. From a minute of sound, the simple detector catches 91% of the faults. Three detectors work, and I have tested the main idea, the peer check, on simulated days. In a noisy room it cut false alarms from 56% of the hours to 4%. Two simpler rules still find more of the faults that grow during the noise. A [live version](#live-version) runs the same rules on a stream of clips, with Kafka and PostgreSQL.
 
 ## The machines
 
@@ -70,6 +70,27 @@ At first the simple detector used the 95th percentile for valves too, and caught
 
 The times run from reading the file to getting the score, measured on a laptop with a Ryzen 7 6800H. They changed a little from run to run even when the laptop was quiet, so the table gives the range over [every run](results/tables/speed_runs.csv). BEATs takes roughly 150 times as long as the simple detector on one core. A machine sends a new 10-second clip every 10 seconds, so with half the time kept spare, one core can follow 6 or 7 machines with BEATs and the graphics card over 130. The website and the demo use the simple detector, because BEATs is also a 363 MB download.
 
+### A minute instead of 10 seconds
+
+A factory microphone listens all day, so there is no need to decide after 10 seconds. The website gives the simple detector a minute: six recordings of the same machine, with their scores averaged.
+
+| Faults caught / false alarms | 10 seconds | One minute |
+|---|---|---|
+| Slide rails | 76% / 11% | 99% / 13% |
+| Fans | 56% / 7% | 80% / 3% |
+| Pumps | 43% / 6% | 86% / 10% |
+| Valves | 76% / 4% | 100% / 1% |
+| All 16 machines | 63% / 7% | **91% / 7%** |
+
+The one-minute numbers are averages over 2,000 random minutes for each machine, all from the report half. The minute has a stricter limit, which 2% of normal minutes from the `limit` group cross instead of 5%. I chose it on the tune half, because the usual limit gave false alarms on 6.8% of the normal minutes there. The [table](results/tables/minute_check.csv) has every machine and every length from 10 to 60 seconds, all with the stricter limit, so its 10-second rows are lower than the ones above.
+
+What to keep in mind:
+
+- The dataset has only 10-second recordings, so each minute is six separate ones put together. Neighbouring seconds of a real minute sound more alike, and that may make it harder.
+- Two machines are still hard. It finds 39% of the faults on fan 00 and 51% on pump 02.
+- Slide rail 06 gives the most false alarms, on 27% of its normal minutes.
+- I had already used the report half to check the valve change, so this wasn't my first look at it.
+
 ## Does the peer check work?
 
 It gives the fewest false alarms, but two simpler rules find more faults in noise. So it didn't meet every condition I had set.
@@ -110,7 +131,7 @@ The [table](results/tables/alarm_rules_final.csv) has every kind of machine and 
 
 [![A black steel plate where gold sand forms a broken pattern, next to the question "Does this machine sound healthy?" and the answer "Unusual"](site/share.png)](https://eswar-suravarapu582.github.io/machinesense/)
 
-Pick one of the 16 machines and play it a sample, or upload your own file. It shows the verdict, the tones that changed, what to check first, and an incident report as PDF and CSV. The detector runs in the browser, so uploads stay on the visitor's device. To run it yourself, start this and go to http://localhost:8600:
+Pick one of the 16 machines and play it a one-minute sample, or upload your own file. On the faulty samples the detector catches 14 of 16, and on the normal ones it gives one false alarm. It shows the verdict, the tones that changed, what to check first, and an incident report as PDF and CSV. The detector runs in the browser, so uploads stay on the visitor's device. To run it yourself, start this and go to http://localhost:8600:
 
 ```powershell
 python -m http.server 8600 --directory site
@@ -122,11 +143,11 @@ python -m http.server 8600 --directory site
 streamlit run app.py
 ```
 
-A test checks that the browser version and the Python version give the same scores on all 32 samples.
+A test checks that the browser version and the Python version give the same scores on all 32 samples and on uploads of different lengths.
 
 The website shows each result as sand on a vibrating steel plate, drawn with WebGL 2 and no libraries. A machine's usual sound makes a symmetrical crest, and the further a recording is from normal, the more the crest breaks. The drawing rule is in [site/pattern.js](site/pattern.js). It is a picture of the result, and nobody filmed a real plate.
 
-Both work without the dataset, because the `demo/` and `site/` folders have everything they need. The samples were picked at random, so the detector gets some of them wrong, and the page says so when it does. The detector knows only these 16 machines and will probably call any other machine unusual.
+Both work without the dataset, because the `demo/` and `site/` folders have everything they need. The samples were picked at random and only once, so the detector gets some of them wrong, and the page says so when it does. The detector knows only these 16 machines and will probably call any other machine unusual.
 
 ## Live version
 

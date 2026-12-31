@@ -292,3 +292,44 @@ The Streamlit demo goes to sleep when nobody visits it, and when it wakes up it 
 The error didn't name any versions, but its line numbers fit only one pair: NumPy 2.6.0, which came out on 28 December, and numba 0.63.0b1, a test version from 2025. No finished numba accepts NumPy 2.6 yet. That test version sets no limit, so the installer took it.
 
 The mistake was ours. `requirements.txt` named the libraries without versions, so every install could pick a different set. Now it names the exact versions that pass the tests, numba included, as the live version already did. We only noticed because we opened the public page after the push.
+
+## One minute instead of 10 seconds
+
+On the website the detector caught only 9 of the 16 faulty samples. A factory microphone listens all day, but we judged each machine from 10 seconds. So we want to judge a minute: six recordings of the same machine, with their scores averaged.
+
+A quick look at the `tune` clips said this would help more than a better model. The detector caught 10.2 of 16 faults from 10 seconds and 15.1 from a minute. Adding BEATs to the 10 seconds gave 11.7. With the usual limit, though, slide rail 06 gave a false alarm in a third of its normal minutes.
+
+**The rules, written down before the exam clips:**
+
+1. The detector stays as it is. A minute's score is the average of its six scores.
+2. The alarm limit is the lowest of the 95, 96, 97, 98 and 99% points of random normal minutes that keeps false alarms at 5% or less on the `tune` clips. All machines use the same one.
+3. If that catches fewer than 14 of 16 on average on the `tune` clips, we stop there.
+4. The website keeps its 32 samples. Each gets five more recordings of the same machine from the `report` half, picked with a fixed seed.
+5. We draw them once and show whatever comes out.
+
+**What the `tune` clips chose**, averaged over 2,000 random minutes for each machine:
+
+| Limit | Faults caught from a minute, of 16 | False alarms |
+|---|---|---|
+| 95% | 15.1 | 6.8% |
+| 96% | 15.0 | 6.1% |
+| 97% | 14.8 | 5.1% |
+| **98%** | **14.6** | **4.2%** |
+| 99% | 14.2 | 3.0% |
+
+97% just misses rule 2, so the limit is the 98% point.
+
+**The `report` clips, one run.** A minute caught 91.3% of the faults, 14.6 of 16 on average, with 6.7% false alarms. Ten seconds with the usual limit caught 62.8% with 6.8% false alarms. So we find far more faults for the same number of false alarms. They were 4.2% on the `tune` clips, so the limit didn't hold as well as we hoped. Slide rail 06 (27%), pump 06 (20%), pump 00 (18%) and slide rail 02 (17%) give most of them.
+
+| Length, all with the 98% limit | Faults caught | False alarms |
+|---|---|---|
+| 10 seconds | 47.1% | 4.1% |
+| 20 seconds | 64.7% | 4.6% |
+| 30 seconds | 77.4% | 4.9% |
+| 40 seconds | 84.2% | 5.4% |
+| 50 seconds | 88.9% | 6.3% |
+| 60 seconds | 91.3% | 6.7% |
+
+**The website's own samples.** The one draw gave 14 of 16 faults and one false alarm, on slide rail 06. It misses fan 00 and pump 02, which are also the two weakest in the big test (39% and 51%).
+
+**What this doesn't show.** Each minute is six separate recordings, and a real one is continuous. Its seconds sound more alike, so averaging them may help less. We also looked at the `report` clips before, for the valve fix.

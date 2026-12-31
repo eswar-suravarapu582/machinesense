@@ -1,4 +1,4 @@
-import { RATE, readModel } from "./detector.js";
+import { RATE, readModel, usable } from "./detector.js";
 import { drawFlat, loose, pattern } from "./pattern.js";
 import { CHECKS, MACHINES, TEXT } from "./text.js";
 
@@ -60,10 +60,10 @@ function load(url, read) {
   return loaded.get(url);
 }
 
-/** Decode the first 10 seconds of a sound file to one channel at 16 kHz. The detector learned from that length. */
+/** Decode the part of a sound file that counts, up to a minute, to one channel at 16 kHz. */
 async function decode(buffer) {
   const sound = await new OfflineAudioContext(1, 1, RATE).decodeAudioData(buffer);
-  const audio = new Float32Array(Math.min(sound.length, 10 * RATE));
+  const audio = new Float32Array(usable(sound.length));
   for (let c = 0; c < sound.numberOfChannels; c++) {
     const channel = sound.getChannelData(c);
     for (let i = 0; i < audio.length; i++) audio[i] += channel[i] / sound.numberOfChannels;
@@ -89,8 +89,8 @@ async function score(audio, machine, model) {
     const { port1, port2 } = new MessageChannel();
     port1.onmessage = ({ data }) => resolve(data);
     giveUp = reject;
-    const { limit } = info.machines[machine];
-    worker.postMessage({ audio, model, limit, filters: info.filters, percentile: info.bursty[kindOf(machine)] }, [port2]);
+    const { limits } = info.machines[machine];
+    worker.postMessage({ audio, model, limits, filters: info.filters, percentile: info.bursty[kindOf(machine)] }, [port2]);
   });
   const round = (hz) => (10 * Math.round(hz / 10)).toLocaleString("en");
   return {
@@ -142,7 +142,7 @@ async function readFile(file) {
   state.clip = "upload";
   state.upload = null;
   let problem = "";
-  if (file.size > 10 * 1024 * 1024) problem = "too_big";
+  if (file.size > 12 * 1024 * 1024) problem = "too_big";
   else {
     const audio = await file.arrayBuffer().then(decode).catch(() => null);
     const loudest = audio?.reduce((most, x) => Math.max(most, Math.abs(x)), 0);
@@ -314,7 +314,7 @@ function showResult() {
   $("chart").hidden = !result;
   $("step2").textContent = t("step2", result?.count ?? info.machines[state.machine].learned);
   if (!result) return;
-  const { strangeness, machine, start, end, louder, low, high, clip, normal } = result;
+  const { strangeness, machine, start, end, louder, low, high, clip, normal, pieces } = result;
   const alarm = strangeness > 1;
   const facts = info.machines[machine];
   const bands = clip.length;
@@ -323,7 +323,7 @@ function showResult() {
   $("score").textContent = t("score", strangeness.toFixed(2));
   $("truth").textContent =
     state.clip === "upload" ? state.upload.name : t(alarm === (state.clip === "anomaly") ? "right" : "wrong", t(`truth_${state.clip}`));
-  $("trust").textContent = t("trust", facts.caught, facts.false_alarms);
+  $("trust").textContent = t("trust", facts.caught[pieces - 1], facts.false_alarms[pieces - 1], 10 * pieces);
 
   $("picture").style.backgroundImage = `url(${result.picture})`;
   $("picture").setAttribute("aria-label", t("picture"));

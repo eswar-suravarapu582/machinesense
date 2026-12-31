@@ -1,13 +1,11 @@
 // Scores a recording and draws its picture away from the page, so the page never freezes.
-import { biggestDifference, closest, fingerprint, logMel } from "./detector.js";
+import { biggestDifference, judge } from "./detector.js";
 
-onmessage = async ({ data: { audio, model, limit, filters, percentile }, ports: [reply] }) => {
-  const frames = logMel(audio, filters);
-  const clip = fingerprint(frames, percentile);
-  const { score, normal } = closest(clip, model);
+onmessage = async ({ data: { audio, model, limits, filters, percentile }, ports: [reply] }) => {
+  const { pieces, frames, clip, normal, score } = judge(audio, model, filters, percentile);
   const difference = biggestDifference(clip, normal, model.spread);
   const gaps = Array.from(clip, (x, i) => (x - normal[i]) / model.spread[i]);
-  reply.postMessage({ clip, normal: normal.slice(), gaps, strangeness: score / limit, ...difference, picture: await paint(frames) });
+  reply.postMessage({ pieces, clip, normal, gaps, strangeness: score / limits[pieces - 1], ...difference, picture: await paint(frames) });
 };
 
 // From quiet to loud: the black of the plate, then the gold of the sand

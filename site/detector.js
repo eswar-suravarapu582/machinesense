@@ -2,6 +2,8 @@
 // tests/test_site.py checks that both give the same scores.
 
 export const RATE = 16000;
+export const PIECE = 10 * RATE; // the length of every recording the detector learned from
+export const PIECES = 6;
 const FFT = 1024;
 const HOP = 512;
 const HANN = Float64Array.from({ length: FFT }, (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / FFT));
@@ -93,6 +95,28 @@ export function closest(clip, { count, normal, spread, spacing }) {
   return {
     score: Math.sqrt(best) / spacing[match],
     normal: normal.subarray(match * clip.length, (match + 1) * clip.length),
+  };
+}
+
+/** The part of a recording that counts: up to six whole pieces of 10 seconds, or all of a shorter one. */
+export const usable = (length) => (length < PIECE ? length : PIECE * Math.min(Math.floor(length / PIECE), PIECES));
+
+/** Score each 10 seconds by itself, then average the scores, the clips and their closest normal clips. */
+export function judge(audio, model, filters, percentile) {
+  const pieces = [];
+  for (let start = 0; start < usable(audio.length); start += PIECE) {
+    const frames = logMel(audio.subarray(start, start + PIECE), filters);
+    const clip = fingerprint(frames, percentile);
+    pieces.push({ frames, clip, ...closest(clip, model) });
+  }
+  const average = (values) => values.reduce((a, b) => a + b) / values.length;
+  const bands = (key) => pieces[0].clip.map((_, band) => average(pieces.map((piece) => piece[key][band])));
+  return {
+    pieces: pieces.length,
+    frames: pieces.flatMap((piece) => piece.frames),
+    clip: bands("clip"),
+    normal: bands("normal"),
+    score: average(pieces.map((piece) => piece.score)),
   };
 }
 
