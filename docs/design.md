@@ -56,7 +56,7 @@ The experiment and the live version import the same `alarms.py`. The website can
 | A letter is missing from the website's fonts | `test_site.py`: `test_the_website_fonts_have_every_letter_it_uses` |
 | A text exists in only one language | `test_app.py`: `test_every_text_has_both_languages` |
 
-GitHub runs the tests at every push. It has neither the dataset nor PyTorch, so the few tests that need them are skipped there. Before a result changes, all of them have to pass on a computer that has both.
+GitHub runs the tests at every push. It doesn't have PyTorch, so the tests of the two neural networks are skipped there. Before a result changes, they have to pass on a computer that has it.
 
 Two checks run by hand. `python -m scripts.check_pipeline` kills the worker of the live version three times and compares the database with the experiment. `python -m scripts.build_alarms` works out the published alarm table again and stops if a number differs.
 

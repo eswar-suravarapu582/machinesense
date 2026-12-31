@@ -347,3 +347,13 @@ A quick look at the `tune` clips said this would help more than a better model. 
 **A made-up number almost stayed on the page.** The first text said that two rules within 15% of each other can't be separated. Nobody had measured that. We drew the 200 runs again at random 1,000 times: from 10% on, the cheaper rule stayed cheaper in at least 95% of the draws, and below that not always. The page now says 10%.
 
 **The same share showed up as 22.6% and 22.7%.** It was rounded once for the table and once more for the page. Both now start from the same rounded number.
+
+**Reading all the code again found five small bugs.** We made each one happen before fixing it.
+
+| What went wrong | Fix |
+|---|---|
+| Changing the language in the Python app jumped back to the first pump | Its fields have fixed names now, and a test changes the language |
+| A machine whose clock falls back to 1970 would have made the live worker fill in every hour since then. One clip from five years ago already slowed every later one to 0.8 seconds | Clips from before 2026 go to the bad-message queue |
+| If the calculation failed in the browser, the page waited forever | The error reaches the page now, and it shows a message |
+| `?lang=constructor` or `?machine=constructor` in the address broke the page, because every JavaScript object has something with that name | The page looks only at its own names |
+| Pressing play twice quickly left an error in the console | The page expects it |

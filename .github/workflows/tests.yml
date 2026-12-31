@@ -1,4 +1,4 @@
-# Runs the tests at every push, without the dataset and PyTorch. The few tests that need them are skipped.
+# Runs the tests at every push, without PyTorch. The tests of the two neural networks need it and are skipped.
 name: Tests
 on:
   push:
@@ -24,4 +24,5 @@ jobs:
         with:
           node-version: 24
       - run: pip install -r requirements.txt -r pipeline/requirements.txt pytest psutil fonttools brotli
-      - run: python -m pytest -rs
+      # There is no Japanese font on this computer, so the PDF test would warn about every letter
+      - run: python -m pytest -rs -W ignore:Glyph

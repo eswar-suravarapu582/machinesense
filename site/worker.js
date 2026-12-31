@@ -1,6 +1,11 @@
 // Scores a recording and draws its picture away from the page, so the page never freezes.
 import { biggestDifference, judge } from "./detector.js";
 
+// An error in an async function doesn't reach the page by itself, and the visitor would wait forever
+onunhandledrejection = ({ reason }) => {
+  throw reason;
+};
+
 onmessage = async ({ data: { audio, model, limits, filters, percentile }, ports: [reply] }) => {
   const { pieces, frames, clip, normal, score } = judge(audio, model, filters, percentile);
   const difference = biggestDifference(clip, normal, model.spread);

@@ -15,7 +15,7 @@ const state = {
   upload: null, // { name, audio } once the visitor has chosen a file
   result: null,
 };
-if (!TEXT[state.language]) state.language = "en";
+if (!Object.hasOwn(TEXT, state.language)) state.language = "en";
 
 const t = (key, ...values) => {
   const text = TEXT[state.language][key] ?? TEXT.en[key];
@@ -41,7 +41,7 @@ const info = await fetch("data/model.json").then((r) => r.json()).catch((error) 
   $("result").hidden = true;
   throw error;
 });
-if (!info.machines[state.machine]) state.machine = "slider-id_06";
+if (!Object.hasOwn(info.machines, state.machine)) state.machine = "slider-id_06";
 
 const kindOf = (machine) => machine.split("-")[0];
 const nameOf = (machine) => `${MACHINES[kindOf(machine)][state.language]} ${machine.slice(-2)}`;
@@ -419,7 +419,7 @@ function seekTo(seconds) {
 for (const button of plays) {
   button.onclick = () => {
     prepare();
-    if (player.paused) player.play();
+    if (player.paused) player.play().catch(() => {}); // a second click stops it before it starts
     else player.pause();
     plate?.wake();
   };
