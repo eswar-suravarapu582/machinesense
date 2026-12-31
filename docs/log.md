@@ -287,6 +287,8 @@ The result is clearer than before, and it goes against our own rule. With the fi
 
 ## After step 6: the demo stopped by itself
 
-The Streamlit demo goes to sleep when nobody visits it, and when it wakes up it installs its libraries again. After we put steps 5 and 6 online, it came back with an error from numba, which librosa needs. numba had called `row_stack`, and NumPy removed that function in version 2.5. numba knows this since version 0.67, so the server must have put an older numba next to a newer NumPy. On the laptop the two fit together, and that is why every test had passed.
+The Streamlit demo goes to sleep when nobody visits it, and when it wakes up it installs its libraries again. After we put steps 5 and 6 online, it came back with an error from numba, which librosa needs. numba had called `row_stack`, a function that NumPy removed in version 2.5. On the laptop every test had passed.
 
-The mistake was ours: `requirements.txt` named the libraries without versions, so every install could pick a different set. Now it names the exact versions that pass the tests, numba included. The live version already did that. We only noticed because we opened the public page after the push.
+The error didn't name any versions, but its line numbers fit only one pair: NumPy 2.6.0, which came out on 28 December, and numba 0.63.0b1, a test version from 2025. No finished numba accepts NumPy 2.6 yet. That test version sets no limit, so the installer took it.
+
+The mistake was ours. `requirements.txt` named the libraries without versions, so every install could pick a different set. Now it names the exact versions that pass the tests, numba included, as the live version already did. We only noticed because we opened the public page after the push.
