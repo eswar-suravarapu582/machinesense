@@ -95,7 +95,7 @@
 python -m http.server 8600 --directory site
 ```
 
-リアルタイム版は、[Docker Desktop](https://www.docker.com/products/docker-desktop/)で動きます。最初に約1GBをダウンロードします。始まったら、http://localhost:3000 を開いてください。
+リアルタイム版は、[Docker Desktop](https://www.docker.com/products/docker-desktop/)で動きます。最初に約1GBをダウンロードします。ファイルの共有を聞かれたら、「Yes」を押してください。始まったら、http://localhost:3000 を開いてください。
 
 ```powershell
 docker compose -f pipeline/docker-compose.yml up --build

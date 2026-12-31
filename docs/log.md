@@ -357,3 +357,7 @@ A quick look at the `tune` clips said this would help more than a better model. 
 | If the calculation failed in the browser, the page waited forever | The error reaches the page now, and it shows a message |
 | `?lang=constructor` or `?machine=constructor` in the address broke the page, because every JavaScript object has something with that name | The page looks only at its own names |
 | Pressing play twice quickly left an error in the console | The page expects it |
+
+**The kill test again, and this time a clip came twice.** After the clock fix we ran it once more. All 1,920 clips and all 982 alarm hours are right, and the longest pause was 1.7 seconds. In step 6 no kill hit the moment between saving a clip and telling Kafka. This time one did: the clip came again, and the worker saw that it had it already. Without waiting between the hours it did 198 clips a second, the fastest of four runs.
+
+**Docker looked frozen, but it was asking a question.** The live version didn't start from a new folder. Docker Desktop wants a Yes before it shares files from a folder it doesn't know, and that window was hidden behind the others. The README mentions it now.

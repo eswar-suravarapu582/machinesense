@@ -5,14 +5,14 @@
   "peer check": 101
  },
  "kills": 3,
- "came_twice": 0,
- "longest_pause_seconds": 1.8,
+ "came_twice": 1,
+ "longest_pause_seconds": 1.7,
  "bad_messages": 3,
- "clips_per_second": 183,
+ "clips_per_second": 198,
  "memory": {
-  "screen-1": "208.3MiB",
-  "worker-1": "114.5MiB",
-  "database-1": "40.71MiB",
-  "kafka-1": "212.8MiB"
+  "screen-1": "212.3MiB",
+  "worker-1": "123.4MiB",
+  "database-1": "44.5MiB",
+  "kafka-1": "452.9MiB"
  }
 }

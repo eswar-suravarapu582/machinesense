@@ -190,6 +190,8 @@ With [Docker Desktop](https://www.docker.com/products/docker-desktop/) open, one
 docker compose -f pipeline/docker-compose.yml up --build
 ```
 
+Docker Desktop may ask if it can share files from this folder. Choose Yes, because the start waits for your answer and the question can hide behind other windows.
+
 Then open http://localhost:3000. The five days take two minutes. Ctrl+C stops it, and the same command with `down -v` instead of `up --build` deletes what it saved, so the next start plays the days again.
 
 ```mermaid
@@ -210,10 +212,10 @@ flowchart LR
 
 | Test | Result |
 |---|---|
-| Kill the worker three times while clips keep coming | All 1,920 clips and every alarm match the offline run. The longest pause was 1.8 seconds |
+| Kill the worker three times while clips keep coming | All 1,920 clips and every alarm match the offline run. The longest pause was 1.7 seconds |
 | Send every message a second time | Nothing in the tables changes |
 | Send three broken messages | All three are in the bad-message queue, and nothing else is |
-| Send the clips as fast as possible | 142 to 183 clips a second on my laptop with one worker, over three runs. While another program kept the processor busy, it was 61 |
+| Send the clips as fast as possible | 142 to 198 clips a second on my laptop with one worker, over four runs. While another program kept the processor busy, it was 61 |
 
 All parts together used 580 to 910 MB of memory, depending on the run.
 
