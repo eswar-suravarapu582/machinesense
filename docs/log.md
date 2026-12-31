@@ -126,3 +126,161 @@ We tested the idea early, before building it properly. The pass rules were writt
 **Not passed everywhere:** the new rule had to beat both vote and subtract. It did in loud noise (0 dB). In medium noise it had fewer false alarms but caught fewer faults during the noise than vote. In quiet noise (-10 dB) the simpler rules were better.
 
 **Limits of this test:** with 40 timelines per level, the fault percentages can be off by 10 points or more. The fixed limit looks good during noise only because it alarms most of the time. The delayed rule often did alarm at first and then went quiet, so step 5 should count first alarms too.
+
+## Step 5: the alarm rules
+
+**How we will judge, written on 25 December 2026 before any result.**
+
+- The normal `timeline` clips are cut into two halves. We choose how the rules work on the first half with `tune` faults. The final test uses the second half with `report` faults, and we run it once.
+- Every rule gets its alarm limit from quiet days in the first half, set to alarm in 1% of the hours.
+- The main test is medium noise (-5 dB). Loud (0 dB) and quiet noise (-10 dB) are reported too, whatever they show.
+- A fault counts as found during noise only if the failing machine alarms in at least half of the last 20 hours and no healthy sister does. A rule that alarms on every machine gets no credit.
+- For slow faults without noise we report the first alarm that lasts three hours, and whether it is still alarming at the end.
+
+The sister-machine rule works if all three are true in the final test:
+
+1. It gives at most half as many false alarms in noise as the fixed limit.
+2. The share of slow faults still alarming at the end is at most 5 points below the fixed limit.
+3. Against vote and against subtract, it is better on false alarms in noise or on faults found during noise, by more than chance, and not worse by more than 5 points on the other.
+
+If it fails, we say so.
+
+**Practice results, written on 31 December 2026 before the final test.** Each kind of machine got 20 simulated runs on the first half, 80 in all. This is medium noise:
+
+| | False alarms in noise | Hours to notice a slow fault | Slow faults still alarming at the end | Faults found during noise |
+|---|---|---|---|---|
+| Fixed limit | 58.7% | 27 | 77.5% | 3.8% |
+| Always adapts | 7.1% | 65.5 | 0% | 0% |
+| Delayed | 22.8% | 27 | 7.5% | 7.5% |
+| Vote | 9.7% | 28 | 71.2% | 31.2% |
+| Subtract | 6.5% | 30 | 65.0% | 23.8% |
+| Peer check | 3.8% | 28 | 73.8% | 20.0% |
+
+The peer check meets the first two conditions and beats subtract. It doesn't beat vote. It gives fewer false alarms in noise, but it also finds fewer of the faults that grow during the noise.
+
+**We tried to improve it and stopped.** On this half we changed how long it learns and how long it waits before going back. We also let it use the sisters' present level, and let it learn how much the scores scatter. The last idea found a few more faults in noise, but no more than chance could explain with 80 runs. We kept the simplest version.
+
+**Moving the limit shows another side of it.** Suppose the peer check may give about 10% false alarms in noise, like vote. It then notices slow faults after 18.5 hours instead of 28, and finds 29% of the faults in noise against 31%. The price is an alarm in about 5% of the quiet hours instead of 1%. This comparison wasn't one of our conditions, so it can't count as a pass. We note it here to see whether it comes back.
+
+**Valves are the weak spot.** No rule finds more than 5% of the valve faults in noise. The detector has trouble with valves even in a quiet room.
+
+**Some noticed faults are luck.** A healthy machine in a quiet room gives three alarm hours in a row about 9% of the time in 80 hours. All the rules have the same problem.
+
+We expect the final test to look the same: the first two conditions pass, subtract is beaten, and vote isn't.
+
+**Final test, run once on 31 December 2026.** We froze the code and everything written above, then used the second half of the normal clips and the `report` faults. Each kind of machine got 50 runs, 200 in all. Medium noise:
+
+| | False alarms in noise | Hours to notice a slow fault | Slow faults still alarming at the end | Faults found during noise |
+|---|---|---|---|---|
+| Fixed limit | 60.8% | 27 | 77.5% | 4.5% |
+| Always adapts | 7.9% | 63 | 0% | 0% |
+| Delayed | 24.9% | 26 | 9.5% | 3.0% |
+| Vote | 8.7% | 26.5 | 76.0% | 25.5% |
+| Subtract | 5.6% | 28 | 69.5% | 18.0% |
+| Peer check | 3.3% | 27 | 75.0% | 15.5% |
+
+1. **Passed.** It gives 3.3% false alarms in noise, against 60.8% for the fixed limit.
+2. **Passed.** 75.0% of the slow faults still alarm at the end, 2.5 points below the fixed limit.
+3. **Not passed.** It beats subtract: 2.3 points fewer false alarms (95% range 1.4 to 3.1), and 2.5 points fewer faults found. That is inside the 5 we allowed, though the range goes from 8.5 fewer to 3.5 more. Against vote it gives 5.4 points fewer false alarms (4.4 to 6.4), but it finds 10 points fewer faults (3.5 to 16.5).
+
+So the sister-machine rule didn't pass our own test, as we expected after the practice runs. All four kinds of machine show the same thing: fewer false alarms than vote, and fewer faults found in noise.
+
+**Other noise levels.** In loud noise (0 dB) the peer check gives 2.4% false alarms against 11.5% for vote, and finds 8.0% of the faults against 11.5%. In quiet noise (-10 dB) it has no advantage. The false alarms are about the same, 6.8% and 6.6%, and vote finds 44.0% of the faults against 31.5%.
+
+**What we saw when moving the limit came back.** With about 9% false alarms in noise, the peer check notices slow faults after 20 hours and vote after 26.5. It finds 34.0% of the faults in noise, and vote 25.5%. In practice the two were about equal there. The price is an alarm in 3.8% of the quiet hours instead of 0.7%.
+
+**Most faults in noise are missed because the noise covers them.** The scores are scaled for each machine: 0 is a typical normal clip, and 1 normal clip in 20 goes above 1. In the practice runs a grown fault raised the score by 0.65 to 1.5 in a quiet room, depending on the kind of machine, and only by 0.2 to 0.6 in a noisy one. Even with much looser limits, no rule found more than 37% of them. A detector that hears better in noise would help every rule.
+
+**Two machines failing at once is harder for the peer check.** At the end it alarmed on 62.0% of them, against 76.2% for the fixed limit and 68.0% for vote.
+
+**The next idea needs new recordings.** The curves suggest a looser limit that applies only while the room is noisy. We got the idea from the final results, so these clips can't test it any more.
+
+**What these numbers don't show.** The noise and the slow faults were mixed in by computer, and the four machines weren't recorded together. The 200 runs also use the same clips many times, so the real uncertainty is larger than the ranges above.
+
+**A check that looked like a bug.** Playing a saved run again gave slightly different scores. The number of processor threads changes the rounding, by about 0.000001. With one thread, as in the experiment, the scores are identical.
+
+## Step 6: live version
+
+**What we built.** The alarm rules now run on a stream of clips: Kafka brings them, a Python worker scores them and decides, PostgreSQL keeps the results and Grafana shows them. We left out Spark, because 16 machines with one clip an hour don't need it.
+
+**The replay.** It is the first run of the final test, with noise from hour 40 and one failing machine of each kind. We play it again from the experiment's own code, and the script stops if the scores aren't the saved ones. No setting was changed for it.
+
+**When is an hour finished?** The peer check needs all four sisters, but in a live stream one of them may be late or silent. The worker decides when all four have reported, or when the first clip of the next hour comes. A clip that arrives later is saved and doesn't change that decision.
+
+**A wrong clock could have switched the alarms off.** A clip dated next year would have closed every hour until then, and all the real clips after it would have been late. The worker now refuses clips from the future.
+
+**The worker stopped as soon as it met the real Kafka.** The tests had passed, because they used a stand-in. The object that creates the queues had no name in the code, so Python removed it before Kafka could answer. It has a name now.
+
+**It needed 12 processor cores for 17 clips a second.** The library that finds the closest normal clip started 16 threads for every single clip, and they mostly waited for each other. With one thread the worker uses about a fifth of one core at 64 clips a second.
+
+**Kafka's health check could have used up its memory.** The check starts a second Java program with the same memory settings as Kafka. It has its own small limit now.
+
+**The kill test passed.** `scripts/check_pipeline.py` kills the worker three times while clips keep coming. All 1,920 clips and all 980 alarm hours (916 for the fixed limit, 64 for the peer check) match the offline run. The longest pause was 1.9 seconds. Then it rewinds Kafka, so every message comes a second time, and nothing in the tables changes.
+
+**What the kills didn't hit.** The dangerous moment is after saving a clip and before telling Kafka. It is so short that none of the three kills landed in it, so no clip came twice by itself. The rewind covers that case, because then every message comes again after its clip was saved.
+
+**What the replay shows.** Of the 916 alarm hours of the fixed limit, 682 are false. For the peer check it is 16 of 64. The fixed limit also has more hours of real alarm, 234 against 48. The failing slide rail gives only one with the peer check. That fits the final test of step 5: few false alarms, but many faults in noise are missed.
+
+**Still open.** A machine that goes silent raises no alarm. The worker reads all earlier hours for each decision, which is fine for a year or so but not for ever.
+
+## After step 6: valves again
+
+**The website showed 8 of 16 faults caught, and that looked bad.** The number was right. From one 10-second clip the simple detector caught about half of the faults. Valves were the worst with 30%, so we started there.
+
+**We had been skipping the click.** In step 2 we compared the average with the loud moments (the 95th percentile) and tried nothing louder. In a normal valve clip the clicks last 0.3 to 0.5 seconds in total, and the 95th percentile skips the loudest 0.5 seconds. The loudest moment (the 100th) looked like the answer, and we had already repeated everything below with it when we asked what a dropped tool would do. We added one short bang to normal clips, 0.05 seconds long and as loud as a click:
+
+| Valves, percentile | AUC | Faults caught | False alarms | False alarms with a bang |
+|---|---|---|---|---|
+| 95th | 82.0% | 35% | 6% | 7% |
+| 99th | 96.6% | 82% | 6% | 9% |
+| 100th | 96.0% | 83% | 4% | 27% |
+
+The first three columns come from the `tune` clips and the last one from normal clips of the practice half. The 99th percentile skips only the loudest 0.1 seconds, so it keeps the click and drops the bang. We took that one and ran everything again. A bang four times as loud still gives 10% to 23% false alarms, depending on its length (0.05 to 0.4 seconds).
+
+On the `report` clips valves went from 30% to 76% caught, and their false alarms from 6.5% to 3.5%. The loudest moment had caught 85% there. We didn't go back to it, because the choice has to come from `tune` and the bang test.
+
+**What we tried and left.** Slide rails do better with the 95th percentile, and fans gained little from other numbers. Pumps have room to grow: averaging three detectors caught 59.3% of their `tune` faults against 42.5%. That is a bigger change, so we left it for later.
+
+**Longer recordings came out strange.** The website and the demo used up to the first minute of an upload, but the detector has only learned from 10-second clips. When we joined normal clips to 20 to 60 seconds, 42% to 50% of the slide rail recordings gave a false alarm, against 12.5% of the single clips. Valves had the same problem. Both now use the first 10 seconds.
+
+**Is it only hearing that broken valves are louder or quieter?** Loudness alone would nearly be enough for valves 00 and 02 (AUC 94% and 92%), but it says almost nothing about 04 and 06 (51% and 53%). With the loudness taken away, the new detector still gets 95% to 97% on all four.
+
+**Step 5 again, for valves only.** The alarm test uses the same detector, so we played its valve part again. The rules, the noise, the seeds and the other three kinds stay as they were. The final clips have now been used three times for valves: with the 95th percentile, the 100th and the 99th. For valves it is no longer a fresh test, and the first results stay in the log above. The practice half first, with medium noise and 80 runs:
+
+| | False alarms in noise | Hours to notice a slow fault | Slow faults still alarming at the end | Faults found during noise |
+|---|---|---|---|---|
+| Fixed limit | 54.2% | 24 | 87.5% | 6.2% |
+| Always adapts | 6.6% | 32 | 0% | 0% |
+| Delayed | 21.4% | 24 | 20.0% | 22.5% |
+| Vote | 9.2% | 24 | 83.8% | 53.8% |
+| Subtract | 5.7% | 26 | 80.0% | 42.5% |
+| Peer check | 4.4% | 24.5 | 85.0% | 35.0% |
+
+**The better detector shows a weakness in our own rule.** Vote and subtract gain more from it than the peer check. For valves in noise, vote finds 90% of the faults, subtract 80% and the peer check 60%. The noise now pushes the healthy valves over their limit only part of the time, and each time it does, the peer check learns a new normal. In 10 of the 20 valve runs it did that again after hour 60, when the fault had already grown, and so it learned part of the fault as normal. Only 3 of those 10 faults were still alarming at the end, against 9 of the other 10. The old detector could hardly hear valve faults in noise, so this didn't show.
+
+**What we expect from the final half.** The first two conditions pass, and the peer check beats neither vote nor subtract. That isn't much of a prediction, because the run with the 100th percentile already looked like that.
+
+**The final half, medium noise, 200 runs.** Only the 50 valve runs are new:
+
+| | False alarms in noise | Hours to notice a slow fault | Slow faults still alarming at the end | Faults found during noise |
+|---|---|---|---|---|
+| Fixed limit | 56.5% | 24 | 86.5% | 9.5% |
+| Always adapts | 7.5% | 31 | 0.5% | 0% |
+| Delayed | 23.1% | 24 | 21.5% | 15.5% |
+| Vote | 8.9% | 24 | 87.0% | 43.0% |
+| Subtract | 5.5% | 25 | 83.5% | 37.0% |
+| Peer check | 4.2% | 24 | 85.5% | 26.0% |
+
+1. **Passed.** It gives 4.2% false alarms in noise, against 56.5% for the fixed limit.
+2. **Passed.** 85.5% of the slow faults still alarm at the end, 1.0 point below the fixed limit.
+3. **Not passed.** Against subtract it gives 1.3 points fewer false alarms (95% range 0.5 to 2.1) and finds 11 points fewer faults (3.5 to 19). Against vote it gives 4.8 points fewer false alarms (3.8 to 5.7) and finds 17 points fewer faults (9.5 to 24.5).
+
+The result is clearer than before, and it goes against our own rule. With the first valve detector the peer check beat subtract, and with a better one it doesn't. The run with the 100th percentile said the same: 4.1% false alarms and 22.0% of the faults for the peer check, 4.9% and 40.0% for subtract, 7.8% and 47.0% for vote.
+
+**The weakness shows here too.** In 27 of the 50 valve runs the peer check learned a new normal after hour 60, and only 3 of those faults were still alarming at the end. In the other 23 runs, 20 were.
+
+**Moving the limit.** With 7.9% false alarms in noise the peer check finds 40.5% of the faults there and notices slow faults after 21 hours. Subtract finds 43.0% with the same 7.9%, after 23 hours, and vote 43.0% with 8.9%, after 24. The price in the quiet room is highest for the peer check: 2.8% of the hours, against 1.9% and 1.0%. No limit makes it clearly the best of the three.
+
+**What we would try next.** The peer check should stop learning while a machine is stranger than its sisters. We haven't tested that. These clips can't test it fairly any more, so it needs new recordings.
+
+**The live version again.** The replay now has the new valve sounds, and the kill test passed again. All 1,920 clips and all 982 alarm hours (881 for the fixed limit, 101 for the peer check) match the offline run, and the longest pause was 1.8 seconds. Of those hours, 669 and 25 are false. The peer check gives 76 hours of real alarm now, up from 48, and 42 of them are on the failing valve. The worker did 183 clips a second. The kill test had also passed with the 100th percentile while another program kept the processor busy, but with 61 clips a second and a pause of 4.7 seconds.
