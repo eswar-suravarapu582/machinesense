@@ -1,0 +1,8 @@
+# Only these files go into the image
+*
+!machinesense/*.py
+!pipeline/*.py
+!pipeline/*.json
+!pipeline/replay.npz
+!pipeline/requirements.txt
+!demo/model.npz

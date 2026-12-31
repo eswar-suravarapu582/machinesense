@@ -5,3 +5,6 @@ fonttools
 brotli
 torch
 torchaudio
+confluent-kafka
+psycopg[binary]
+pydantic

@@ -1,0 +1,102 @@
+{
+ "fan": {
+  "sister_limit": 0.444,
+  "limits": {
+   "fixed": 0.681,
+   "peer check": 0.676
+  },
+  "machines": {
+   "fan/id_00": {
+    "usual": 0.006445,
+    "spread": 0.613751
+   },
+   "fan/id_02": {
+    "usual": 0.066928,
+    "spread": 0.609465
+   },
+   "fan/id_04": {
+    "usual": 0.070444,
+    "spread": 0.591322
+   },
+   "fan/id_06": {
+    "usual": -0.021955,
+    "spread": 0.748209
+   }
+  }
+ },
+ "pump": {
+  "sister_limit": 0.392,
+  "limits": {
+   "fixed": 0.657,
+   "peer check": 0.655
+  },
+  "machines": {
+   "pump/id_00": {
+    "usual": -0.019512,
+    "spread": 0.66742
+   },
+   "pump/id_02": {
+    "usual": -0.020813,
+    "spread": 0.874931
+   },
+   "pump/id_04": {
+    "usual": 0.086126,
+    "spread": 0.637764
+   },
+   "pump/id_06": {
+    "usual": -0.003372,
+    "spread": 0.52336
+   }
+  }
+ },
+ "slider": {
+  "sister_limit": 0.667,
+  "limits": {
+   "fixed": 0.942,
+   "peer check": 0.939
+  },
+  "machines": {
+   "slider/id_00": {
+    "usual": -0.016958,
+    "spread": 0.519581
+   },
+   "slider/id_02": {
+    "usual": 0.100266,
+    "spread": 0.525594
+   },
+   "slider/id_04": {
+    "usual": 0.008456,
+    "spread": 0.457681
+   },
+   "slider/id_06": {
+    "usual": -0.066275,
+    "spread": 0.509236
+   }
+  }
+ },
+ "valve": {
+  "sister_limit": 0.354,
+  "limits": {
+   "fixed": 0.583,
+   "peer check": 0.582
+  },
+  "machines": {
+   "valve/id_00": {
+    "usual": 0.065019,
+    "spread": 0.439952
+   },
+   "valve/id_02": {
+    "usual": 0.086716,
+    "spread": 0.325994
+   },
+   "valve/id_04": {
+    "usual": 0.100894,
+    "spread": 0.461186
+   },
+   "valve/id_06": {
+    "usual": 0.049105,
+    "spread": 0.455563
+   }
+  }
+ }
+}

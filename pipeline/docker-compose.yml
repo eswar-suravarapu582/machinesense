@@ -1,0 +1,113 @@
+# The live version. Run from the repo folder:
+#   docker compose -f pipeline/docker-compose.yml up --build
+# Then open http://localhost:3000. To start again from zero, run it with "down -v" first.
+#
+# The passwords protect nothing: only the screen has a port, and only this computer can open it.
+name: machinesense
+
+services:
+  kafka:
+    image: apache/kafka:4.4.0
+    restart: on-failure
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      # Kafka expects three servers unless told otherwise. This is one
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_SHARE_COORDINATOR_STATE_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_SHARE_COORDINATOR_STATE_TOPIC_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+    mem_limit: 1g
+    healthcheck:
+      test: KAFKA_HEAP_OPTS=-Xmx128m /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list
+      interval: 30s
+      timeout: 15s
+      start_period: 60s
+      start_interval: 3s
+
+  database:
+    image: postgres:18.7
+    restart: on-failure
+    environment:
+      POSTGRES_USER: machinesense
+      POSTGRES_PASSWORD: machinesense
+    volumes:
+      - ./tables.sql:/docker-entrypoint-initdb.d/tables.sql:ro
+      - database:/var/lib/postgresql
+    mem_limit: 512m
+    healthcheck:
+      # Asks over the network, because the first start runs tables.sql with the network off
+      test: pg_isready -h localhost -U machinesense
+      interval: 10s
+      start_period: 60s
+      start_interval: 1s
+
+  worker:
+    image: machinesense
+    build:
+      context: ..
+      dockerfile: pipeline/Dockerfile
+    init: true
+    restart: on-failure
+    depends_on:
+      kafka: { condition: service_healthy }
+      database: { condition: service_healthy }
+    environment:
+      KAFKA: kafka:9092
+      PGHOST: database
+      PGUSER: machinesense
+      PGPASSWORD: machinesense
+    mem_limit: 512m
+    healthcheck:
+      # Healthy if the worker's loop came round in the last 30 seconds
+      test: test $$(( $$(date +%s) - $$(stat -c %Y /tmp/alive) )) -lt 30
+      interval: 10s
+      start_period: 60s
+      start_interval: 1s
+
+  replay:
+    image: machinesense  # the worker's image
+    pull_policy: never  # it's built here, so don't look for it online
+    init: true
+    command: python -m pipeline.producer
+    depends_on:
+      worker: { condition: service_healthy }
+    environment:
+      KAFKA: kafka:9092
+      HOURS_PER_SECOND: ${HOURS_PER_SECOND:-1}
+    mem_limit: 512m
+
+  screen:
+    image: grafana/grafana:13.4.1
+    ports:
+      - 127.0.0.1:3000:3000
+    depends_on:
+      database: { condition: service_healthy }
+    volumes:
+      - ./grafana/datasource.yml:/etc/grafana/provisioning/datasources/machinesense.yml:ro
+      - ./grafana/machinesense.json:/etc/grafana/dashboards/machinesense.json:ro
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/machinesense.json
+      GF_DASHBOARDS_MIN_REFRESH_INTERVAL: 1s
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+    mem_limit: 512m
+    healthcheck:
+      test: wget -q -O /dev/null http://localhost:3000/api/health
+      interval: 10s
+      start_period: 60s
+      start_interval: 1s
+
+volumes:
+  database:

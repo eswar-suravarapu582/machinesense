@@ -1,0 +1,18 @@
+{
+ "clips": 1920,
+ "alarm_hours": {
+  "fixed": 881,
+  "peer check": 101
+ },
+ "kills": 3,
+ "came_twice": 0,
+ "longest_pause_seconds": 1.8,
+ "bad_messages": 3,
+ "clips_per_second": 183,
+ "memory": {
+  "screen-1": "208.3MiB",
+  "worker-1": "114.5MiB",
+  "database-1": "40.71MiB",
+  "kafka-1": "212.8MiB"
+ }
+}

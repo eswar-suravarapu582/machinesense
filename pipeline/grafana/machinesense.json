@@ -1,0 +1,678 @@
+{
+ "uid": "machinesense",
+ "title": "MachineSense live",
+ "schemaVersion": 41,
+ "editable": false,
+ "graphTooltip": 1,
+ "timezone": "utc",
+ "time": {
+  "from": "2026-12-21T00:00:00Z",
+  "to": "2026-12-26T00:00:00Z"
+ },
+ "refresh": "2s",
+ "timepicker": {
+  "refresh_intervals": [
+   "1s",
+   "2s",
+   "5s",
+   "30s"
+  ]
+ },
+ "annotations": {
+  "list": [
+   {
+    "name": "Noise begins 騒音開始",
+    "datasource": {
+     "type": "grafana-postgresql-datasource",
+     "uid": "machinesense"
+    },
+    "enable": true,
+    "hide": true,
+    "iconColor": "#E3B341",
+    "target": {
+     "refId": "Noise",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "machinesense"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT '2026-12-22 16:00+00'::timestamptz AS time, 'Noise begins 騒音開始' AS text"
+    }
+   }
+  ]
+ },
+ "templating": {
+  "list": [
+   {
+    "name": "kind",
+    "type": "custom",
+    "hide": 2,
+    "multi": true,
+    "includeAll": true,
+    "query": "Fans ファン : fan, Pumps ポンプ : pump, Slide rails スライドレール : slider, Valves バルブ : valve",
+    "current": {
+     "text": [
+      "All"
+     ],
+     "value": [
+      "$__all"
+     ]
+    },
+    "options": [
+     {
+      "text": "Fans ファン",
+      "value": "fan",
+      "selected": false
+     },
+     {
+      "text": "Pumps ポンプ",
+      "value": "pump",
+      "selected": false
+     },
+     {
+      "text": "Slide rails スライドレール",
+      "value": "slider",
+      "selected": false
+     },
+     {
+      "text": "Valves バルブ",
+      "value": "valve",
+      "selected": false
+     }
+    ]
+   },
+   {
+    "name": "name",
+    "type": "constant",
+    "hide": 2,
+    "query": "initcap(replace(machine_id, '/id_', ' ')) || CASE WHEN machine_id IN ('fan/id_04', 'pump/id_04', 'slider/id_02', 'valve/id_06') THEN ' broken' ELSE '' END"
+   }
+  ]
+ },
+ "panels": [
+  {
+   "id": 1,
+   "type": "text",
+   "title": "",
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 6,
+    "h": 4
+   },
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "machinesense"
+   },
+   "targets": [],
+   "options": {
+    "mode": "markdown",
+    "content": "**Five saved days, played fast.** From 22 December 16:00 every room is noisy, and one machine of each kind slowly breaks.\n\n5日分の音を早送りします。12月22日16時から騒音が入ります。種類ごとに1台が少しずつ故障します。"
+   },
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   }
+  },
+  {
+   "id": 2,
+   "type": "stat",
+   "title": "Clips checked 調べた録音",
+   "gridPos": {
+    "x": 6,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "machinesense"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "machinesense"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT count(*) FROM clips"
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "text"
+     },
+     "unit": "none"
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 3,
+   "type": "stat",
+   "title": "Bad messages エラー",
+   "gridPos": {
+    "x": 10,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "machinesense"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "machinesense"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT count(*) FROM bad_messages"
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "text"
+     },
+     "unit": "none"
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 4,
+   "type": "stat",
+   "title": "Alarm hours, fixed 固定しきい値",
+   "gridPos": {
+    "x": 14,
+    "y": 0,
+    "w": 5,
+    "h": 4
+   },
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "machinesense"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "machinesense"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT count(*) FROM decisions WHERE alarm AND rule = 'fixed'"
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#E0443E"
+     },
+     "unit": "none"
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 5,
+   "type": "stat",
+   "title": "Alarm hours, peer 4台で比較",
+   "gridPos": {
+    "x": 19,
+    "y": 0,
+    "w": 5,
+    "h": 4
+   },
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "machinesense"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "machinesense"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT count(*) FROM decisions WHERE alarm AND rule = 'peer check'"
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#E3B341"
+     },
+     "unit": "none"
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 6,
+   "type": "status-history",
+   "title": "Alarms with an ordinary fixed limit 固定しきい値の警報",
+   "gridPos": {
+    "x": 0,
+    "y": 4,
+    "w": 12,
+    "h": 12
+   },
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "machinesense"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "machinesense"
+     },
+     "format": "time_series",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT clip_timestamp AS time, ${name:raw} AS metric, alarm::int AS value FROM decisions WHERE rule = 'fixed' ORDER BY 1, 2"
+    }
+   ],
+   "options": {
+    "rowHeight": 0.8,
+    "colWidth": 1,
+    "showValue": "never",
+    "legend": {
+     "showLegend": false
+    },
+    "tooltip": {
+     "mode": "single"
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "lineWidth": 0,
+      "fillOpacity": 100
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "0": {
+         "text": "quiet",
+         "color": "#24272C",
+         "index": 0
+        },
+        "1": {
+         "text": "alarm",
+         "color": "#E0443E",
+         "index": 1
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 7,
+   "type": "status-history",
+   "title": "Alarms with the peer check 4台で比べた警報",
+   "gridPos": {
+    "x": 12,
+    "y": 4,
+    "w": 12,
+    "h": 12
+   },
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "machinesense"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "machinesense"
+     },
+     "format": "time_series",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT clip_timestamp AS time, ${name:raw} AS metric, alarm::int AS value FROM decisions WHERE rule = 'peer check' ORDER BY 1, 2"
+    }
+   ],
+   "options": {
+    "rowHeight": 0.8,
+    "colWidth": 1,
+    "showValue": "never",
+    "legend": {
+     "showLegend": false
+    },
+    "tooltip": {
+     "mode": "single"
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "lineWidth": 0,
+      "fillOpacity": 100
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "0": {
+         "text": "quiet",
+         "color": "#24272C",
+         "index": 0
+        },
+        "1": {
+         "text": "alarm",
+         "color": "#E0443E",
+         "index": 1
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 8,
+   "type": "timeseries",
+   "title": "${kind:text}",
+   "gridPos": {
+    "x": 0,
+    "y": 16,
+    "w": 6,
+    "h": 8
+   },
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "machinesense"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "machinesense"
+     },
+     "format": "time_series",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT clip_timestamp AS time, ${name:raw} AS metric, level FROM decisions WHERE rule = 'peer check' AND split_part(machine_id, '/', 1) = '${kind:raw}' ORDER BY 1, 2"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "machinesense"
+     },
+     "format": "time_series",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT clip_timestamp AS time, 'limit' AS metric, max(alarm_limit) AS level FROM decisions WHERE rule = 'peer check' AND split_part(machine_id, '/', 1) = '${kind:raw}' GROUP BY 1 ORDER BY 1"
+    }
+   ],
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "min": -2,
+     "max": 2,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#8A8F98"
+     },
+     "decimals": 2,
+     "custom": {
+      "lineWidth": 1,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "axisSoftMin": -2
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "/broken/"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#E3B341"
+        }
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 2
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "limit"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#E0443E"
+        }
+       },
+       {
+        "id": "custom.lineStyle",
+        "value": {
+         "fill": "dash",
+         "dash": [
+          6,
+          6
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "repeat": "kind",
+   "repeatDirection": "h",
+   "maxPerRow": 4
+  },
+  {
+   "id": 9,
+   "type": "table",
+   "title": "Alarms from the peer check 警報の一覧",
+   "gridPos": {
+    "x": 0,
+    "y": 24,
+    "w": 14,
+    "h": 8
+   },
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "machinesense"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "machinesense"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT min(hour) AS \"From\", machine AS \"Machine\", count(*) AS \"Hours\", round(max(level)::numeric, 2) AS \"Highest level\"\nFROM (\n  SELECT ${name:raw} AS machine, clip_timestamp AS hour, level,\n    clip_timestamp - row_number() OVER (PARTITION BY machine_id ORDER BY clip_timestamp) * interval '1 hour' AS run\n  FROM decisions WHERE alarm AND rule = 'peer check'\n) AS alarm_hours\nGROUP BY machine, run ORDER BY 1 DESC, 2"
+    }
+   ],
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm"
+   },
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Highest level"
+      },
+      "properties": [
+       {
+        "id": "decimals",
+        "value": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 10,
+   "type": "table",
+   "title": "Bad messages エラー",
+   "gridPos": {
+    "x": 14,
+    "y": 24,
+    "w": 10,
+    "h": 8
+   },
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "machinesense"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "machinesense"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT saved_at AS \"Received\", reason AS \"Reason\" FROM bad_messages ORDER BY kafka_offset DESC"
+    }
+   ],
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm"
+   },
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Received"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 180
+       },
+       {
+        "id": "unit",
+        "value": "dateTimeAsIso"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

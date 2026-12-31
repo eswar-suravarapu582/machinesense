@@ -1,0 +1,6 @@
+# Exact versions, so the image is the same next year
+confluent-kafka==2.16.2
+numpy==2.5.5
+psycopg[binary]==3.3.11
+pydantic==2.14.4
+scikit-learn==1.10.0
