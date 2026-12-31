@@ -1,4 +1,5 @@
 import { RATE, readModel, usable } from "./detector.js";
+import { startFactory } from "./factory.js";
 import { drawFlat, loose, pattern } from "./pattern.js";
 import { CHECKS, MACHINES, TEXT } from "./text.js";
 
@@ -541,6 +542,7 @@ function show() {
   showAnswer();
   showResult();
   showTable();
+  showFactory?.();
 
   const address = new URLSearchParams({ lang: language, machine: machine.replace("id_", "") });
   if (clip === "normal") address.set("clip", clip);
@@ -575,6 +577,15 @@ document.ondrop = (event) => {
   readFile(event.dataTransfer.files[0]);
 };
 
+let showFactory;
 show();
 update();
 bringPlate();
+
+fetch("data/alarms.json")
+  .then((r) => r.json())
+  .then((data) => (showFactory = startFactory({ data, machines: info.machines, t, language: () => state.language, paint: PAINT })))
+  .catch((error) => {
+    console.warn("The alarm rules couldn't be loaded:", error);
+    $("room").hidden = $("money").hidden = true;
+  });

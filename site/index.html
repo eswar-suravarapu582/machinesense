@@ -24,7 +24,7 @@
   <link rel="modulepreload" href="pattern.js">
   <!-- blocking="render": wait for the language, so Japanese visitors don't see English first -->
   <script type="module" src="app.js" blocking="render"></script>
-  <noscript><style>#result, .board, .answer, .controls { display: none; }</style></noscript>
+  <noscript><style>#result, .board, .answer, .controls, .sim, #money { display: none; }</style></noscript>
 </head>
 <body>
   <a class="skip" href="#board" data-t="skip">Skip to the machines</a>
@@ -35,6 +35,7 @@
     <nav aria-label="MachineSense">
       <a href="#how" data-t="nav_how">How it decides</a>
       <a href="#results" data-t="nav_results">Results</a>
+      <a href="#room" data-t="nav_idea">The idea</a>
       <a href="https://github.com/eswar-suravarapu582/machinesense" data-t="nav_code">Code on GitHub</a>
     </nav>
     <div class="languages">
@@ -209,19 +210,94 @@
       <p data-t="results_intro">Each dot is 1 in 100 one-minute samples, and a red dot set off the alarm. I tested on recordings I didn't use for choosing settings. Each minute is made of six separate 10-second recordings of one machine, so a real minute may be harder. AUC is for 10 seconds and shows how well it separates faulty from normal: 50% is guessing and 100% is perfect.</p>
     </section>
 
-    <section class="next">
-      <h2 data-t="next">The idea behind this project</h2>
-      <p class="lead" data-t="next_intro">When a noisy compressor starts nearby, every machine sounds different, and a simple detector gives false alarms. I tried checking the sister machines first, on simulated days. False alarms fell from 56% of the hours to 4%, but two simpler rules found more of the faults that grow during the noise. This page doesn't use the check yet.</p>
-      <div class="cases">
-        <div>
-          <div class="sisters" aria-hidden="true"><canvas data-draw="pump-id_00"></canvas><canvas data-draw="pump-id_02" data-broken></canvas><canvas data-draw="pump-id_04"></canvas><canvas data-draw="pump-id_06"></canvas></div>
-          <p data-t="case_one">One crest breaks. The problem is probably that machine, so raise the alarm.</p>
+    <section class="next" id="room">
+      <h2 data-t="next">Is it the machine, or the room?</h2>
+      <p class="lead" data-t="next_intro">When a noisy compressor starts nearby, every machine sounds different, and a simple detector gives false alarms. My idea is to ask the sister machines. If all four change together, it's probably the room. If only one changes, it's probably that machine.</p>
+      <div id="sim" class="sim">
+        <div class="picks">
+          <fieldset class="choice">
+            <legend data-t="kind">Machine</legend>
+            <div>
+              <label><input type="radio" name="kind" value="pump" checked><span data-kind="pump"></span></label>
+              <label><input type="radio" name="kind" value="valve"><span data-kind="valve"></span></label>
+              <label><input type="radio" name="kind" value="slider"><span data-kind="slider"></span></label>
+              <label><input type="radio" name="kind" value="fan"><span data-kind="fan"></span></label>
+            </div>
+          </fieldset>
+          <fieldset class="choice">
+            <legend data-t="happens">What happens</legend>
+            <div>
+              <label><input type="radio" name="happens" value="quiet"><span data-t="quiet">Nothing</span></label>
+              <label><input type="radio" name="happens" value="noise"><span data-t="noise">Noise in the room</span></label>
+              <label><input type="radio" name="happens" value="fault"><span data-t="one_breaks">One machine breaks</span></label>
+              <label><input type="radio" name="happens" value="both" checked><span data-t="both">Both</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="choice">
+            <legend data-t="who">Who decides</legend>
+            <div>
+              <label><input type="radio" name="rule" value="fixed" checked><span data-t="alone">Each machine alone</span></label>
+              <label><input type="radio" name="rule" value="peer check"><span data-t="together">Four machines together</span></label>
+            </div>
+          </fieldset>
         </div>
-        <div>
-          <div class="sisters" aria-hidden="true"><canvas data-draw="pump-id_00" data-broken></canvas><canvas data-draw="pump-id_02" data-broken></canvas><canvas data-draw="pump-id_04" data-broken></canvas><canvas data-draw="pump-id_06" data-broken></canvas></div>
-          <p data-t="case_all">All four break. It's probably the room, so adjust the limit.</p>
+        <ul class="sisters" id="sisters">
+          <li><canvas aria-hidden="true"></canvas><b></b><span></span></li>
+          <li><canvas aria-hidden="true"></canvas><b></b><span></span></li>
+          <li><canvas aria-hidden="true"></canvas><b></b><span></span></li>
+          <li><canvas aria-hidden="true"></canvas><b></b><span></span></li>
+        </ul>
+        <p class="lead" id="sim-now"></p>
+        <div class="timeline">
+          <div class="controls">
+            <button type="button" id="run"></button>
+            <span id="sim-time"></span>
+          </div>
+          <input type="range" id="hour" min="0" max="119" value="119" aria-label="Time">
+          <ul class="strips" id="strips" aria-hidden="true">
+            <li><b></b><canvas></canvas><span></span></li>
+            <li><b></b><canvas></canvas><span></span></li>
+            <li><b></b><canvas></canvas><span></span></li>
+            <li><b></b><canvas></canvas><span></span></li>
+          </ul>
+          <p class="legend"><span class="key real" data-t="key_real">Alarm on the broken machine</span> <span class="key wrong" data-t="key_wrong">False alarm</span> <span class="key start" data-t="key_start">The noise or the fault starts</span></p>
         </div>
+        <p id="sim-total" role="status"></p>
       </div>
+      <p id="sim-all"></p>
+      <p data-t="sim_note">The recordings are real, but a computer mixed in the noise and the growing fault. For each kind of machine you see the first of its 50 test runs, so I didn't pick a good one.</p>
+    </section>
+
+    <section class="next" id="money">
+      <h2 data-t="money">What is it worth?</h2>
+      <p class="lead" data-t="money_intro">A false alarm costs a check. A missed fault can stop the line. Enter your own numbers to see what each alarm rule would cost in a year for four machines that run day and night.</p>
+      <form id="costs" class="costs" novalidate>
+        <label><span><span data-t="cost_check">One check after an alarm</span> <output id="check-value"></output></span><input type="number" name="check" value="5000" min="0" max="1000000" step="1000" inputmode="numeric" required></label>
+        <label><span><span data-t="cost_fault">One missed fault</span> <output id="fault-value"></output></span><input type="number" name="fault" value="10000000" min="0" max="1000000000" step="100000" inputmode="numeric" required></label>
+        <label><span data-t="cost_faults">Faults in a year</span><input type="number" name="faults" value="2" min="0" max="365" step="1" inputmode="decimal" required></label>
+        <label><span><span data-t="cost_noisy">Time with a noisy room</span> <output id="noisy-value"></output></span><input type="range" name="noisy" value="30" min="0" max="100" step="5"></label>
+      </form>
+      <p id="cost-problem" class="problem" role="alert"></p>
+      <div id="cost-result">
+        <div role="status">
+          <p class="lead" id="cost-best"></p>
+          <p id="cost-close"></p>
+          <p id="cost-peer"></p>
+        </div>
+        <p class="legend"><span class="key visits" data-t="key_checks">Checks after false alarms</span> <span class="key missed" data-t="key_missed">Missed faults</span></p>
+        <table class="bars">
+          <thead>
+            <tr>
+              <th scope="col" data-t="rule">Alarm rule</th>
+              <th scope="col" data-t="made_of">What the cost is made of</th>
+              <th scope="col" data-t="a_year">Cost in a year</th>
+            </tr>
+          </thead>
+          <tbody id="cost-table"></tbody>
+        </table>
+      </div>
+      <p data-t="cost_note">This is an estimate from 200 simulated runs, not a promise. If an alarm stays on, someone checks once per 8-hour shift. A fault counts as found if only the broken machine still gives an alarm at the end. The cost of repairs and of the microphones is left out.</p>
+      <p><span data-t="cost_source">The starting numbers are examples. Only the missed fault is based on a survey: 143 people in Japanese factories put one stop caused by a missing spare part at about 11.5 million yen on average.</span> <a href="https://jp.misumi-ec.com/media/tech/5836/" data-t="cost_link">MISUMI survey, 2026 (in Japanese)</a></p>
     </section>
 
     <footer>

@@ -2,6 +2,6 @@ rule,false_shifts_quiet_%,false_shifts_noise_%,faults_found_quiet_%,faults_found
 fixed,4.3,80.5,86.5,9.5
 always adapts,4.7,17.8,0.5,0.0
 delayed,4.4,38.5,21.5,15.5
-vote,4.3,22.6,87.0,43.0
+vote,4.3,22.7,87.0,43.0
 subtract,4.6,15.4,83.5,37.0
 peer check,4.2,14.0,85.5,26.0

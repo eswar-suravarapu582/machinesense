@@ -212,11 +212,77 @@ td:nth-child(2), td:nth-child(3) { width: 27%; }
   clip-path: polygon(0 0, 100% 0, 100% var(--full), var(--more) var(--full), var(--more) var(--next), 0 var(--next));
 }
 
-.cases { display: grid; gap: 3rem var(--edge); margin-top: 1rem; }
-.cases > div { display: grid; gap: 1.2rem; align-content: start; }
-.sisters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-.sisters canvas { width: 100%; aspect-ratio: 1; background: var(--ink); outline: 1px solid var(--line); }
-@media (min-width: 48rem) { .cases { grid-template-columns: 1fr 1fr; } }
+/* ---------- Machine or room, and what it costs ---------- */
+
+.sim { display: grid; gap: 1.6rem; margin-top: 1rem; }
+.picks { display: grid; gap: 0.8rem; }
+.floor .choice legend { width: 9rem; padding: 0; }
+.floor .choice div { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.floor .choice span { border-color: var(--line); }
+.floor .choice span:hover { border-color: var(--sand); }
+.floor .choice input:checked + span { border-color: var(--sand); background: var(--sand); color: var(--ink); font-weight: 700; }
+.floor .choice input:focus-visible + span { outline-color: var(--paper); }
+.sisters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; max-width: 64rem; }
+.sisters li { position: relative; line-height: 1.4; }
+.sisters canvas { display: block; width: 100%; aspect-ratio: 1; background: var(--ink); outline: 1px solid var(--line); }
+.sisters b { position: absolute; left: 0; top: 0; padding: 0.05rem 0.5rem 0.1rem; background: var(--steel); }
+.sisters span { display: block; padding: 0.4rem 0.5rem; }
+.sisters [data-light="alarm"] canvas { outline: 4px solid var(--alarm); outline-offset: -4px; }
+.sisters [data-light="alarm"] b { left: 4px; top: 4px; }
+.sisters [data-light="alarm"] span { background: var(--alarm-ink); color: #fff; font-weight: 700; }
+#sim-now { min-height: 3.2em; }
+/* The strips start and end where the middle of the slider's knob does */
+.timeline { --name: 2.2rem; --note: 4.5rem; --knob: 1.6rem; display: grid; gap: 0.7rem; max-width: 64rem; }
+.timeline input { width: calc(100% - var(--name) - var(--note)); height: 2.4rem; margin: 0 0 0 var(--name); }
+input[type="range"] { appearance: none; background: transparent; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 9rem; background: var(--line); }
+input[type="range"]::-moz-range-track { height: 4px; border-radius: 9rem; background: var(--line); }
+input[type="range"]::-webkit-slider-thumb { appearance: none; width: 1.6rem; height: 1.6rem; margin-top: calc(2px - 0.8rem); border: 0; border-radius: 50%; background: var(--sand); }
+input[type="range"]::-moz-range-thumb { width: 1.6rem; height: 1.6rem; border: 0; border-radius: 50%; background: var(--sand); }
+.strips { position: relative; display: grid; gap: 4px; }
+.strips li { display: grid; grid-template-columns: var(--name) minmax(0, 1fr) var(--note); align-items: center; line-height: 1.2; }
+.strips canvas { justify-self: center; width: calc(100% - var(--knob)); height: 1.4rem; background: #3a302c; image-rendering: pixelated; }
+.strips::before, .strips::after {
+  content: ""; position: absolute; inset-block: -4px; width: 2px; margin-left: -1px;
+  left: calc(var(--name) + var(--knob) / 2 + (100% - var(--name) - var(--note) - var(--knob)) * var(--at));
+}
+.strips::before { --at: calc(1 / 3); border-left: 2px dashed var(--sand); }
+.strips::after { --at: var(--now); background: var(--sand); }
+.legend { display: flex; flex-wrap: wrap; gap: 0.2rem 1.8rem; max-width: none; }
+.legend .key::before { width: 1.1rem; height: 1.1rem; border-radius: 0; vertical-align: -0.15em; }
+.key.real { --colour: var(--alarm); }
+.key.wrong, .key.visits { --colour: var(--paper); }
+.key.missed { --colour: var(--sand); }
+.legend .key.start::before { width: 0; margin-inline: 0.5rem 1.1rem; border-left: 2px dashed var(--sand); }
+.floor button { border-color: var(--sand); color: var(--sand); }
+.floor button:hover { background: var(--sand); color: var(--ink); }
+#run { min-width: 9.5rem; }
+#sim-time { font-variant-numeric: tabular-nums; }
+
+.costs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.5rem), 1fr)); gap: 1.4rem 2rem; align-items: end; margin-top: 1rem; }
+.costs label { display: grid; gap: 0.5rem; }
+.costs output { font-weight: 700; color: var(--sand); white-space: nowrap; }
+.costs input { width: 100%; height: 3.2rem; }
+.costs input[type="number"] { padding: 0 1rem; border: 2px solid var(--line); border-radius: 0.6rem; background: var(--ink); color: var(--paper); font: 700 1.25rem/1 var(--body); }
+.costs [aria-invalid="true"] { border-color: var(--sand); border-style: dashed; }
+.floor .problem { background: var(--paper); color: var(--ink); }
+#cost-result { display: grid; gap: 1.4rem; }
+#cost-result [role="status"] { display: grid; gap: 0.5rem; }
+#cost-best { color: var(--sand); font-weight: 700; }
+#cost-result p:empty { display: none; }
+.bars { margin-top: 0; }
+.bars tbody tr:first-child { border-top: 1px solid var(--line); }
+.bars th, .bars td { padding-block: 0.8rem; vertical-align: middle; }
+.bars thead th { padding-block: 0 0.5rem; }
+.bars tbody th { width: 30%; font: 700 1.0625rem/1.5 var(--body); }
+.bars small { display: block; font-size: 0.95rem; font-weight: 400; }
+.bars td { font: inherit; }
+.bars td:nth-child(2) { width: auto; }
+.bars td:nth-child(3) { width: 9rem; padding-right: 0; font-weight: 700; white-space: nowrap; }
+.bar-track { display: flex; gap: 2px; height: 1.1rem; }
+.bar-track i { background: var(--sand); }
+.bar-track .visits { background: var(--paper); }
+.best th, .best td:nth-child(3) { color: var(--sand); }
 footer { display: grid; gap: 0.5rem; width: 100%; max-width: 88rem; margin-inline: auto; font-size: 1rem; }
 footer a { white-space: nowrap; }
 
@@ -266,6 +332,13 @@ footer a { white-space: nowrap; }
   tbody th { grid-column: 1 / -1; }
   td:nth-child(2), td:nth-child(3) { width: auto; }
   td::before { content: attr(data-label); display: block; font: 400 0.95rem/1.5 var(--body); }
+  .picks { gap: 1.2rem; }
+  .sisters span { padding-inline: 0.3rem; font-size: 0.85rem; }
+  .timeline { --name: 1.8rem; --note: 2.9rem; }
+  .strips span { font-size: 0.85rem; }
+  .bars tr { grid-template-columns: minmax(0, 1fr); gap: 0.7rem; padding-block: 1.2rem; }
+  .bars th, .bars td { padding: 0; }
+  .bars tbody th { width: auto; }
   footer a { white-space: normal; } /* the long link would make the page wider than a small phone */
 }
 

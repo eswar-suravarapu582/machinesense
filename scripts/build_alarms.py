@@ -59,14 +59,14 @@ def count(saved):
 
 def main():
     demo = json.loads((RESULTS / "demo_timelines.json").read_text(encoding="utf-8"))
-    shares = {rule: runs.mean(axis=1) for rule, runs in count(demo["machines"]).items()}
-    write_table("alarm_costs.csv", COLUMNS, [[rule, *(f"{100 * x:.1f}" for x in s)] for rule, s in shares.items()])
+    # Rounded once, so the page and the table can't round the same share in two ways
+    rates = {rule: [round(float(x), 6) for x in runs.mean(axis=1)] for rule, runs in count(demo["machines"]).items()}
+    write_table("alarm_costs.csv", COLUMNS, [[rule, *(f"{100 * x:.1f}" for x in r)] for rule, r in rates.items()])
 
     machines = {
         kind: {**m, "scores": {name: m["scores"][name] for name in SHOWN}, "failing": m["failing"][0]}
         for kind, m in demo["machines"].items()
     }
-    rates = {rule: [round(float(x), 4) for x in s] for rule, s in shares.items()}
     text = json.dumps({"start": demo["start"], "machines": machines, "rates": rates}, separators=(",", ":"))
     (RESULTS.parent / "site/data/alarms.json").write_text(text + "\n", encoding="utf-8", newline="\n")
 
