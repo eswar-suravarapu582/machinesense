@@ -42,6 +42,9 @@ class Clip(BaseModel):
         # One clock running ahead would close the hours its sisters are still sending
         if time > datetime.now(UTC):
             raise ValueError("in the future")
+        # A clock that lost its battery starts at 1970, and the worker would fill in every hour since then
+        if time.year < 2026:
+            raise ValueError("too old")
         return time
 
 

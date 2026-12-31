@@ -106,6 +106,7 @@ def test_a_correct_message_passes():
         {"clip_timestamp": "2026-12-21T05:00:00"},
         {"clip_timestamp": "2026-12-21T05:07:00Z"},
         {"clip_timestamp": (datetime.now(UTC) + timedelta(days=2)).strftime("%Y-%m-%dT%H:00:00Z")},
+        {"clip_timestamp": "1970-01-01T05:00:00Z"},
         {"clip_timestamp": "yesterday"},
         {"temperature": 40},
     ],

@@ -69,3 +69,14 @@ def test_csv_opens_in_excel_with_japanese():
     data = write_csv([("設備名", "ポンプ 00, 1号")])
     assert data.startswith(b"\xef\xbb\xbf")
     assert list(csv.reader(io.StringIO(data.decode("utf-8-sig")))) == [["設備名", "ポンプ 00, 1号"]]
+
+
+def test_changing_the_language_keeps_the_choices():
+    app = open_app()
+    app.selectbox[0].select("valve").run()
+    app.segmented_control[1].set_value("valve/id_04").run()
+    app.radio[0].set_value("normal").run()
+    app.segmented_control[0].set_value("日本語").run()
+    assert not app.exception
+    assert app.title[0].value == TEXT["title"]["ja"]
+    assert (app.selectbox[0].value, app.segmented_control[1].value, app.radio[0].value) == ("valve", "valve/id_04", "normal")

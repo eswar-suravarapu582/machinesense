@@ -1,10 +1,21 @@
 # MachineSense
 
-**Try it in your browser: [English](https://eswar-suravarapu582.github.io/machinesense/?lang=en) or [日本語](https://eswar-suravarapu582.github.io/machinesense/?lang=ja).**
+**English** · [日本語](README.ja.md)
+
+[![Tests](https://github.com/eswar-suravarapu582/machinesense/actions/workflows/tests.yml/badge.svg)](https://github.com/eswar-suravarapu582/machinesense/actions/workflows/tests.yml)
+
+**[Try it in your browser](https://eswar-suravarapu582.github.io/machinesense/?lang=en)**
 
 A worn bearing usually sounds wrong before it fails. MachineSense listens to a machine, compares it with recordings of the same machine running normally, and raises an alarm when the sound drifts too far from them. It trains on normal recordings only, because faulty ones are rare in a real factory.
 
 I'm building this as a final-year project. It covers four kinds of factory machine: pumps, valves, slide rails and industrial fans. From a minute of sound, the simple detector catches 91% of the faults. Three detectors work, and I have tested the main idea, the peer check, on simulated days. In a noisy room it cut false alarms from 56% of the hours to 4%. Two simpler rules still find more of the faults that grow during the noise. A [live version](#live-version) runs the same rules on a stream of clips, with Kafka and PostgreSQL.
+
+| If you have | Look at |
+|---|---|
+| One minute | [The website](https://eswar-suravarapu582.github.io/machinesense/?lang=en): play a machine, then try the peer check and the cost calculator |
+| Five minutes | [Results](#results-so-far) and [whether the peer check works](#does-the-peer-check-work) |
+| Ten minutes | [Design and test notes](docs/design.md), or the [log](docs/log.md) of what went wrong |
+| A terminal open | [Live version](#live-version), which needs only Docker, or the full [setup](#setup) |
 
 ## The machines
 
@@ -127,11 +138,29 @@ What to keep in mind:
 
 The [table](results/tables/alarm_rules_final.csv) has every kind of machine and noise level. The [log](docs/log.md) has the conditions, the practice runs, the first results and what I tried.
 
+### What it's worth in money
+
+Fewer false alarms or more faults found: which is better depends on what each one costs. The [calculator on the website](https://eswar-suravarapu582.github.io/machinesense/?lang=en#money) works it out for your own numbers. Here are two examples for four machines, with a noisy room 30% of the time and ¥10 million for each missed fault:
+
+| Cost in a year | ¥5,000 a check, two faults a year | ¥20,000 a check, one fault a year |
+|---|---|---|
+| No monitoring | ¥20.0 million | ¥10.0 million |
+| Fixed limit | ¥13.3 million | ¥27.4 million |
+| Vote | **¥7.4 million** | ¥11.2 million |
+| Subtract | ¥7.8 million | ¥9.9 million |
+| Peer check | ¥8.0 million | **¥9.5 million** |
+
+So the peer check can be the cheapest when checks are expensive, and vote when missed faults matter more. If faults cost little enough, no alarm pays off. These are estimates from the 200 simulated runs. When two rules are less than 10% apart, the runs can't always show which one is cheaper.
+
+One visit is counted for each machine and 8-hour shift with a false alarm, because an alarm that stays on for hours brings one person, not several. The [table](results/tables/alarm_costs.csv) has the shares behind it. The example numbers are mine, except that a [survey by MISUMI](https://jp.misumi-ec.com/media/tech/5836/) (in Japanese) puts one stop caused by a missing spare part at about ¥11.5 million.
+
 ## Web demo
 
 [![A black steel plate where gold sand forms a broken pattern, next to the question "Does this machine sound healthy?" and the answer "Unusual"](site/share.png)](https://eswar-suravarapu582.github.io/machinesense/)
 
-Pick one of the 16 machines and play it a one-minute sample, or upload your own file. On the faulty samples the detector catches 14 of 16, and on the normal ones it gives one false alarm. It shows the verdict, the tones that changed, what to check first, and an incident report as PDF and CSV. The detector runs in the browser, so uploads stay on the visitor's device. To run it yourself, start this and go to http://localhost:8600:
+Pick one of the 16 machines and play it a one-minute sample, or upload your own file. On the faulty samples the detector catches 14 of 16, and on the normal ones it gives one false alarm. It shows the verdict, the tones that changed, what to check first, and an incident report as PDF and CSV. The detector runs in the browser, so uploads stay on the visitor's device.
+
+Further down you can play through five simulated days and switch between one machine alone and four machines together. The alarm rules run in the browser too. To run the website yourself, start this and go to http://localhost:8600:
 
 ```powershell
 python -m http.server 8600 --directory site
@@ -143,7 +172,7 @@ python -m http.server 8600 --directory site
 streamlit run app.py
 ```
 
-A test checks that the browser version and the Python version give the same scores on all 32 samples and on uploads of different lengths.
+Tests check that the browser version and the Python version give the same scores on all 32 samples and on uploads of different lengths, and the same alarms with all six rules.
 
 The website shows each result as sand on a vibrating steel plate, drawn with WebGL 2 and no libraries. A machine's usual sound makes a symmetrical crest, and the further a recording is from normal, the more the crest breaks. The drawing rule is in [site/pattern.js](site/pattern.js). It is a picture of the result, and nobody filmed a real plate.
 
@@ -261,15 +290,15 @@ python -m scripts.draw_figures
 | Folder | Contents |
 |---|---|
 | `machinesense/` | The Python package |
-| `scripts/` | `prepare_data`, `prepare_beats`, `evaluate`, `benchmark`, `run_experiment`, `draw_figures`, `build_demo`, `build_site`, `build_fonts`, `build_replay` and `check_pipeline` |
+| `scripts/` | `prepare_data`, `prepare_beats`, `evaluate`, `benchmark`, `run_experiment`, `draw_figures`, `check_minutes`, `build_demo`, `build_site`, `build_alarms`, `build_fonts`, `build_replay` and `check_pipeline` |
 | `demo/` | Sample clips, fingerprints and alarm limits for the web demo |
-| `site/` | The website, with the detector rewritten in JavaScript |
+| `site/` | The website, with the detector and the alarm rules rewritten in JavaScript |
 | `tests/` | Automatic checks |
 | `data/` | The dataset on Linux and Mac, and computed features, all kept out of Git |
 | `results/` | Tables, graphs and the simulated days for the demo |
-| `docs/papers/` | Notes on related papers |
+| `docs/` | Design and test notes, the log, notes on related papers and a one-page summary in Japanese |
 | `pipeline/` | The live version: replay, worker, tables, live screen and Docker setup |
 
 ## License
 
-The code is under the [MIT License](LICENSE). The DCASE recordings have their own license, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). It also covers the `demo/` and `site/data/` folders, which hold 32 of the recordings, converted to FLAC, and fingerprints made from the others, and `pipeline/replay.npz`, which holds more fingerprints. BEATs is Microsoft's work ([paper](https://arxiv.org/abs/2212.09058)). Its code is under the [MIT License](https://github.com/microsoft/unilm/blob/master/LICENSE) and is downloaded, not copied into this repo. The fonts in `site/fonts/` are under the [SIL Open Font License](site/fonts/OFL.txt).
+The code is under the [MIT License](LICENSE). The DCASE recordings have their own license, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). It also covers the `demo/` and `site/data/` folders, which hold 192 of the recordings, converted to FLAC, and fingerprints made from the others, and `pipeline/replay.npz`, which holds more fingerprints. BEATs is Microsoft's work ([paper](https://arxiv.org/abs/2212.09058)). Its code is under the [MIT License](https://github.com/microsoft/unilm/blob/master/LICENSE) and is downloaded, not copied into this repo. The fonts in `site/fonts/` are under the [SIL Open Font License](site/fonts/OFL.txt).

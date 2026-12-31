@@ -56,15 +56,15 @@ st.write(t("intro"))
 
 left, right = st.columns([2, 3], gap="large")
 with left:
-    kind = st.selectbox(t("type"), MACHINES, format_func=lambda k: MACHINES[k][language])
+    kind = st.selectbox(t("type"), MACHINES, key="kind", format_func=lambda k: MACHINES[k][language])
     numbers = [m for m in INFO["limits"] if m.startswith(kind)]
     machine = st.segmented_control(
         t("number"), numbers, default=numbers[0], required=True, key=f"number-{kind}", format_func=lambda m: m[-2:]
     )
-    choice = st.radio(t("sound"), ["anomaly", "normal", "upload"], format_func=t)
+    choice = st.radio(t("sound"), ["anomaly", "normal", "upload"], key="sound", format_func=t)
     if choice == "upload":
         st.info(t("upload_note"))
-        file = st.file_uploader(t("choose"), type=["wav", "flac", "ogg", "mp3"])
+        file = st.file_uploader(t("choose"), type=["wav", "flac", "ogg", "mp3"], key="file")
         if file is None:
             st.stop()
     else:

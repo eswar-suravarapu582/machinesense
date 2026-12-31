@@ -333,3 +333,17 @@ A quick look at the `tune` clips said this would help more than a better model. 
 **The website's own samples.** The one draw gave 14 of 16 faults and one false alarm, on slide rail 06. It misses fan 00 and pump 02, which are also the two weakest in the big test (39% and 51%).
 
 **What this doesn't show.** Each minute is six separate recordings, and a real one is continuous. Its seconds sound more alike, so averaging them may help less. We also looked at the `report` clips before, for the valve fix.
+
+## Step 7: peer check and costs on the website
+
+**What we added.** Visitors can now play through five simulated days and switch between one machine alone and four together. A calculator turns the test results into yen. There is a Japanese README, a one-page summary in Japanese, [design notes](design.md), and tests that run on GitHub at every push.
+
+**The rules exist twice now.** The website can't run Python, so `alarms.py` has a copy in JavaScript. A test runs all six rules in both on the four saved runs, on random scores and on scores with missing clips. We also put five mistakes into the JavaScript on purpose, one at a time, and the test failed each time.
+
+**Hours were the wrong unit for money.** The alarm table counts hours. If an alarm stays on for a night, though, one person looks at the machine, not eight. So the calculator counts 8-hour shifts with a false alarm. This makes the fixed limit look worse in noise (80.5% of the shifts) and the peer check too (14.0%).
+
+**Which rule is cheapest depends on the prices.** We tried a wide range. If missed faults cost much more than checks, vote wins. In a middle range, where a visit is expensive, the peer check wins, but often by less than 10% over subtract. If faults cost little enough, no alarm pays off. The calculator starts with a survey-based cost for a missed fault, and with those numbers vote wins, not our rule.
+
+**A made-up number almost stayed on the page.** The first text said that two rules within 15% of each other can't be separated. Nobody had measured that. We drew the 200 runs again at random 1,000 times: from 10% on, the cheaper rule stayed cheaper in at least 95% of the draws, and below that not always. The page now says 10%.
+
+**The same share showed up as 22.6% and 22.7%.** It was rounded once for the table and once more for the page. Both now start from the same rounded number.
