@@ -116,7 +116,7 @@ Pick one of the 16 machines and play it a sample, or upload your own file. It sh
 python -m http.server 8600 --directory site
 ```
 
-There is also a [plainer version in Python](https://machinesense.streamlit.app/), made with Streamlit. If it has gone to sleep, press the button to wake it, or run it yourself:
+[`app.py`](app.py) is an earlier version in Python, made with Streamlit. To run it:
 
 ```powershell
 streamlit run app.py
