@@ -284,3 +284,9 @@ The result is clearer than before, and it goes against our own rule. With the fi
 **What we would try next.** The peer check should stop learning while a machine is stranger than its sisters. We haven't tested that. These clips can't test it fairly any more, so it needs new recordings.
 
 **The live version again.** The replay now has the new valve sounds, and the kill test passed again. All 1,920 clips and all 982 alarm hours (881 for the fixed limit, 101 for the peer check) match the offline run, and the longest pause was 1.8 seconds. Of those hours, 669 and 25 are false. The peer check gives 76 hours of real alarm now, up from 48, and 42 of them are on the failing valve. The worker did 183 clips a second. The kill test had also passed with the 100th percentile while another program kept the processor busy, but with 61 clips a second and a pause of 4.7 seconds.
+
+## After step 6: the demo stopped by itself
+
+The Streamlit demo goes to sleep when nobody visits it, and when it wakes up it installs its libraries again. After we put steps 5 and 6 online, it came back with an error from numba, which librosa needs. numba had called `row_stack`, and NumPy removed that function in version 2.5. numba knows this since version 0.67, so the server must have put an older numba next to a newer NumPy. On the laptop the two fit together, and that is why every test had passed.
+
+The mistake was ours: `requirements.txt` named the libraries without versions, so every install could pick a different set. Now it names the exact versions that pass the tests, numba included. The live version already did that. We only noticed because we opened the public page after the push.
