@@ -37,7 +37,9 @@ h1, h2, h3, p, ol, ul, dl, figure, fieldset { margin: 0; padding: 0; }
 fieldset { border: 0; min-width: 0; }
 ol, ul { list-style: none; }
 a { color: inherit; text-underline-offset: 0.2em; }
-h1, h2, h3, .answer { font-family: var(--sign); font-weight: 800; line-height: 1.15; text-wrap: balance; word-break: auto-phrase; }
+h1, h2, h3, .answer { font-family: var(--sign); font-weight: 800; line-height: 1.15; text-wrap: balance; }
+:is(h1, h2, h3, th, .answer):lang(ja) { word-break: auto-phrase; }
+:lang(ja) { line-break: strict; } /* no line starts with a small letter such as the ァ in ファン */
 h2 { font-size: clamp(2.4rem, 1.4rem + 3.6vw, 4.6rem); line-height: 1.05; letter-spacing: -0.02em; }
 h3 { font-size: 1.35rem; }
 :lang(ja) :is(h2, .answer) { letter-spacing: 0; }
@@ -200,6 +202,8 @@ tbody tr:first-child { border-top: 0; }
 tbody th { font: 800 clamp(1.6rem, 1rem + 1.8vw, 2.6rem)/1.15 var(--sign); }
 td { font: 800 1.7rem/1.35 var(--sign); }
 td:nth-child(2), td:nth-child(3) { width: 27%; }
+.jobs td { font: inherit; }
+.jobs canvas { display: block; width: min(100%, 11rem); aspect-ratio: 1; margin-bottom: 0.9rem; background: var(--ink); outline: 1px solid var(--line); }
 /* 5 rows of 20 dots: the faint ones are every recording, the red ones set off the alarm */
 .dots { position: relative; display: block; aspect-ratio: 4; margin-top: 0.6rem; background: radial-gradient(circle, var(--line) 34%, transparent 38%); background-size: calc(100% / 20) calc(100% / 5); }
 .dots::before {
@@ -224,7 +228,7 @@ footer a { white-space: nowrap; }
 }
 @media (max-height: 42rem) { .intro { font-size: 1rem; line-height: 1.5; } }
 @media (max-width: 42rem) {
-  .bar nav { order: 3; width: 100%; margin: 0; }
+  .bar nav { order: 3; width: 100%; margin: 0; flex-wrap: wrap; }
   .languages { margin-left: auto; }
 }
 /* Taller than wide: the plate goes under the answer. "screen" keeps this off paper, which is tall too */
@@ -262,6 +266,7 @@ footer a { white-space: nowrap; }
   tbody th { grid-column: 1 / -1; }
   td:nth-child(2), td:nth-child(3) { width: auto; }
   td::before { content: attr(data-label); display: block; font: 400 0.95rem/1.5 var(--body); }
+  footer a { white-space: normal; } /* the long link would make the page wider than a small phone */
 }
 
 /* ---------- The printed incident report ---------- */

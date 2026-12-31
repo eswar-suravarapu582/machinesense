@@ -76,7 +76,7 @@
               <strong id="file-name"></strong>
               <span data-t="file_types">WAV, FLAC, OGG, MP3 or M4A, up to 10 MB</span>
             </label>
-            <p data-t="upload_note">Your file stays on this device. The detector knows only these 16 machines, so it will probably call any other machine unusual. It uses the first minute.</p>
+            <p data-t="upload_note">Your file stays on this device. The detector knows only these 16 machines, so it will probably call any other machine unusual. It uses the first 10 seconds.</p>
           </div>
           <p id="problem" class="problem" role="alert"></p>
         </div>
@@ -155,9 +155,45 @@
   </main>
 
   <div class="floor" id="floor">
+    <section class="results" id="machines">
+      <h2 data-t="jobs">What these machines do</h2>
+      <p class="lead" data-t="jobs_intro">They are small parts of a production line, but one that fails can stop all of it. Researchers at Hitachi recorded them and added background noise from real factories.</p>
+      <table class="jobs">
+        <thead>
+          <tr>
+            <th scope="col" data-t="kind">Machine</th>
+            <th scope="col" data-t="job">What it does</th>
+            <th scope="col" data-t="fault">If it fails</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row" data-kind="pump"></th>
+            <td><canvas data-draw="pump-id_00" aria-hidden="true"></canvas><p data-t="pump_job">Moves water, coolant or oil through pipes.</p></td>
+            <td><canvas data-draw="pump-id_00" data-broken aria-hidden="true"></canvas><p data-t="pump_fault">Cooling can stop, and machines overheat.</p></td>
+          </tr>
+          <tr>
+            <th scope="row" data-kind="valve"></th>
+            <td><canvas data-draw="valve-id_00" aria-hidden="true"></canvas><p data-t="valve_job">Opens and closes to let liquid or air through.</p></td>
+            <td><canvas data-draw="valve-id_00" data-broken aria-hidden="true"></canvas><p data-t="valve_fault">It leaks, or the pressure is wrong.</p></td>
+          </tr>
+          <tr>
+            <th scope="row" data-kind="slider"></th>
+            <td><canvas data-draw="slider-id_00" aria-hidden="true"></canvas><p data-t="slider_job">Carries a platform back and forth along a straight track.</p></td>
+            <td><canvas data-draw="slider-id_00" data-broken aria-hidden="true"></canvas><p data-t="slider_fault">Parts end up in the wrong place.</p></td>
+          </tr>
+          <tr>
+            <th scope="row" data-kind="fan"></th>
+            <td><canvas data-draw="fan-id_00" aria-hidden="true"></canvas><p data-t="fan_job">Keeps air moving to cool or ventilate the factory.</p></td>
+            <td><canvas data-draw="fan-id_00" data-broken aria-hidden="true"></canvas><p data-t="fan_fault">Heat or fumes build up.</p></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
     <section class="results" id="results">
       <h2 data-t="results">How well it works</h2>
-      <p class="lead" data-t="results_note">It beats the official baseline on all four types, but it still misses more than half of the pump and valve faults. A stronger detector is the next step.</p>
+      <p class="lead" data-t="results_note">It beats the official baseline on all four types, but it still misses more than half of the pump faults. BEATs, a much larger AI model, finds more of them. It also gives more false alarms and takes about 150 times as long.</p>
       <table>
         <thead>
           <tr>
@@ -174,15 +210,15 @@
     </section>
 
     <section class="next">
-      <h2 data-t="next">The idea I'm testing next</h2>
-      <p class="lead" data-t="next_intro">When a noisy compressor starts nearby, every machine sounds different, and a simple detector gives false alarms. Checking the sister machines first could prevent that. This part isn't built yet.</p>
+      <h2 data-t="next">The idea behind this project</h2>
+      <p class="lead" data-t="next_intro">When a noisy compressor starts nearby, every machine sounds different, and a simple detector gives false alarms. I tried checking the sister machines first, on simulated days. False alarms fell from 56% of the hours to 4%, but two simpler rules found more of the faults that grow during the noise. This page doesn't use the check yet.</p>
       <div class="cases">
         <div>
-          <div class="sisters" data-broken="1" aria-hidden="true"><canvas></canvas><canvas></canvas><canvas></canvas><canvas></canvas></div>
+          <div class="sisters" aria-hidden="true"><canvas data-draw="pump-id_00"></canvas><canvas data-draw="pump-id_02" data-broken></canvas><canvas data-draw="pump-id_04"></canvas><canvas data-draw="pump-id_06"></canvas></div>
           <p data-t="case_one">One crest breaks. The problem is probably that machine, so raise the alarm.</p>
         </div>
         <div>
-          <div class="sisters" data-broken="4" aria-hidden="true"><canvas></canvas><canvas></canvas><canvas></canvas><canvas></canvas></div>
+          <div class="sisters" aria-hidden="true"><canvas data-draw="pump-id_00" data-broken></canvas><canvas data-draw="pump-id_02" data-broken></canvas><canvas data-draw="pump-id_04" data-broken></canvas><canvas data-draw="pump-id_06" data-broken></canvas></div>
           <p data-t="case_all">All four break. It's probably the room, so adjust the limit.</p>
         </div>
       </div>

@@ -48,6 +48,20 @@ def test_a_short_click_shows_up_only_for_bursty_machines():
     assert change["valve"] > 2 * change["pump"]
 
 
+def test_a_valve_hears_a_click_but_not_a_short_bang():
+    band = fingerprint(tone(3000), "pump").argmax()
+    quiet = 0.001 * tone(400, seconds=10)
+
+    def change(seconds, machine_type):
+        sound = quiet.copy()
+        sound[: int(seconds * RATE)] += tone(3000, seconds)
+        return (fingerprint(sound, machine_type) - fingerprint(quiet, machine_type))[band]
+
+    assert change(0.3, "valve") > 100
+    assert change(0.3, "slider") < 10  # hidden, because it is shorter than the loudest 5% of the time
+    assert change(0.05, "valve") < 10
+
+
 def test_score_accounts_for_band_spread_and_spacing():
     # Band 0 normally varies ten times more than band 1. The last clip is normal but isolated.
     normal = np.array([[0, 0], [10, 1], [20, 0], [30, 1], [200, 0]], dtype=float)

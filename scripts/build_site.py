@@ -69,7 +69,7 @@ def main():
 
     edges = librosa.mel_frequencies(n_mels=len(MEL) + 2, fmax=RATE / 2)
     model = {
-        "bursty": sorted(BURSTY),
+        "bursty": BURSTY,
         "edges": [round(float(e), 1) for e in edges],
         "filters": filters,
         "machines": machines,

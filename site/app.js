@@ -60,10 +60,10 @@ function load(url, read) {
   return loaded.get(url);
 }
 
-/** Decode a sound file to one channel at 16 kHz, at most a minute long. */
+/** Decode the first 10 seconds of a sound file to one channel at 16 kHz. The detector learned from that length. */
 async function decode(buffer) {
   const sound = await new OfflineAudioContext(1, 1, RATE).decodeAudioData(buffer);
-  const audio = new Float32Array(Math.min(sound.length, 60 * RATE));
+  const audio = new Float32Array(Math.min(sound.length, 10 * RATE));
   for (let c = 0; c < sound.numberOfChannels; c++) {
     const channel = sound.getChannelData(c);
     for (let i = 0; i < audio.length; i++) audio[i] += channel[i] / sound.numberOfChannels;
@@ -90,7 +90,7 @@ async function score(audio, machine, model) {
     port1.onmessage = ({ data }) => resolve(data);
     giveUp = reject;
     const { limit } = info.machines[machine];
-    worker.postMessage({ audio, model, limit, filters: info.filters, bursty: info.bursty.includes(kindOf(machine)) }, [port2]);
+    worker.postMessage({ audio, model, limit, filters: info.filters, percentile: info.bursty[kindOf(machine)] }, [port2]);
   });
   const round = (hz) => (10 * Math.round(hz / 10)).toLocaleString("en");
   return {
@@ -501,8 +501,6 @@ function showTable() {
       const name = cell("th", MACHINES[kind][state.language]);
       name.scope = "row";
       row.append(name, ...[caught, false_alarms, auc, official].map((x) => cell("td", `${x.toFixed(0)}%`)));
-      const labels = [...document.querySelectorAll("thead th")].map((th) => th.textContent);
-      [...row.children].forEach((td, i) => (td.dataset.label = labels[i]));
       // 100 dots in rows of 20, with the first ones filled
       [caught, false_alarms].forEach((share, i) => {
         const dots = document.createElement("i");
@@ -514,22 +512,23 @@ function showTable() {
       return row;
     }),
   );
+  // On a phone the column names are hidden, and each cell shows its own
+  for (const table of document.querySelectorAll("table")) {
+    const labels = [...table.tHead.rows[0].cells].map((th) => th.textContent);
+    for (const row of table.tBodies[0].rows) [...row.cells].forEach((cell, i) => (cell.dataset.label = labels[i]));
+  }
 }
 
-// The idea's two cases, drawn with the four real pumps
+// The small crests further down the page, drawn from the real machines when they come near the screen
 const nearby = new IntersectionObserver((entries) => {
   for (const { target, isIntersecting } of entries) {
     if (!isIntersecting) continue;
     nearby.unobserve(target);
-    const pumps = Object.keys(info.machines).filter((machine) => kindOf(machine) === "pump");
-    for (const [i, pump] of pumps.entries()) {
-      const { usual, gaps } = info.machines[pump];
-      const broken = target.dataset.broken === "4" || i === 1;
-      drawFlat(target.children[i], pattern(usual, gaps.anomaly, broken ? 1.5 : 0), PAINT);
-    }
+    const { usual, gaps } = info.machines[target.dataset.draw];
+    drawFlat(target, pattern(usual, gaps.anomaly, "broken" in target.dataset ? 1.5 : 0), PAINT);
   }
 }, { rootMargin: "50%" });
-for (const box of document.querySelectorAll(".sisters")) nearby.observe(box);
+for (const canvas of document.querySelectorAll("[data-draw]")) nearby.observe(canvas);
 
 function show() {
   const { language, clip, machine } = state;

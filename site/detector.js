@@ -57,13 +57,13 @@ export function logMel(audio, filters) {
   });
 }
 
-/** One loudness per band: the average, or the loud moments for machines that move in bursts. */
-export function fingerprint(frames, bursty) {
+/** One loudness per band: the average, or this percentile for machines that move in bursts. */
+export function fingerprint(frames, percentile) {
   return Float64Array.from(frames[0], (_, band) => {
     const values = Float64Array.from(frames, (frame) => frame[band]);
-    if (!bursty) return values.reduce((a, b) => a + b) / values.length;
+    if (!percentile) return values.reduce((a, b) => a + b) / values.length;
     values.sort();
-    const at = 0.95 * (values.length - 1);
+    const at = (percentile / 100) * (values.length - 1);
     const low = Math.floor(at);
     return values[low] + (at - low) * ((values[low + 1] ?? values[low]) - values[low]);
   });

@@ -8,7 +8,7 @@ const info = JSON.parse(readFileSync(new URL("model.json", data)));
 const results = process.argv.slice(2).map((arg) => {
   const [machine, file] = arg.split("=");
   const model = readModel(floats(new URL(`${machine}.bin`, data)));
-  const clip = fingerprint(logMel(new Float32Array(floats(file)), info.filters), info.bursty.includes(machine.split("-")[0]));
+  const clip = fingerprint(logMel(new Float32Array(floats(file)), info.filters), info.bursty[machine.split("-")[0]]);
   const { score, normal } = closest(clip, model);
   const { start, end, louder } = biggestDifference(clip, normal, model.spread);
   return [score / info.machines[machine].limit, info.edges[start], info.edges[end + 1], louder];

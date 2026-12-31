@@ -7,13 +7,15 @@ import soundfile as sf
 RATE = 16000
 FRAME = 1024  # 64 ms, with half of it overlapping the next frame: same as the DCASE baseline
 HOP = 512
-MAX_SECONDS = 60
-BURSTY = {"slider", "valve"}
+MAX_SECONDS = 10  # the length of every recording the detector learned from. Longer ones come out stranger
+# Which percentile of the loudness counts for machines that move in bursts. A valve clicks for only 0.3 to
+# 0.5 seconds of a clip. The 99th percentile skips the loudest 0.1 seconds, so a short bang doesn't count
+BURSTY = {"slider": 95, "valve": 99}
 MEL = librosa.filters.mel(sr=RATE, n_fft=FRAME, n_mels=128)
 
 
 def load_clip(file):
-    """Read up to a minute of a sound file as mono at 16 kHz."""
+    """Read the first 10 seconds of a sound file as mono at 16 kHz."""
     with sf.SoundFile(file) as f:
         # A small compressed upload can unpack into gigabytes, so cap what we read
         frames = min(MAX_SECONDS * f.samplerate, 20_000_000 // f.channels)
@@ -40,7 +42,7 @@ def fingerprint(audio, machine_type):
     """
     bands = log_mel(audio)
     if machine_type in BURSTY:
-        return np.percentile(bands, 95, axis=1)
+        return np.percentile(bands, BURSTY[machine_type], axis=1)
     return bands.mean(axis=1)
 
 

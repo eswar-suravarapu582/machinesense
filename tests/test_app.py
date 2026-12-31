@@ -62,7 +62,7 @@ def test_uploads(audio, message):
 def test_long_recordings_are_cut(tmp_path):
     file = tmp_path / "long.flac"
     sf.write(file, np.zeros(90 * RATE, dtype="int16"), RATE)
-    assert len(load_clip(file)) == 60 * RATE
+    assert len(load_clip(file)) == 10 * RATE
 
 
 def test_csv_opens_in_excel_with_japanese():

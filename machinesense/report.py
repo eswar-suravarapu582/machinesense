@@ -45,8 +45,8 @@ def write_pdf(rows, bands, marked, checks, t):
     y = 0.895
     for name, value in rows:
         page.text(0.08, y, name, fontsize=10, color="#555")
-        # Japanese has no spaces, so break it after commas
-        for line in textwrap.wrap(value, 68) if value.isascii() else value.replace("、", "、\n").split("\n"):
+        # Japanese has no spaces, so start a new line after each sentence
+        for line in textwrap.wrap(value, 68) if value.isascii() else value.replace("。", "。\n").splitlines():
             page.text(0.36, y, line, fontsize=10)
             y -= 0.02
         y -= 0.01

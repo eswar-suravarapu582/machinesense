@@ -61,24 +61,24 @@
    "false_alarms": 12
   },
   "valve/id_00": {
-   "limit": 1.851,
-   "caught": 24,
-   "false_alarms": 8
+   "limit": 1.657,
+   "caught": 100,
+   "false_alarms": 4
   },
   "valve/id_02": {
-   "limit": 1.655,
-   "caught": 47,
-   "false_alarms": 10
+   "limit": 1.511,
+   "caught": 88,
+   "false_alarms": 8
   },
   "valve/id_04": {
-   "limit": 2.083,
-   "caught": 15,
+   "limit": 1.754,
+   "caught": 73,
    "false_alarms": 2
   },
   "valve/id_06": {
-   "limit": 1.591,
-   "caught": 35,
-   "false_alarms": 6
+   "limit": 1.657,
+   "caught": 42,
+   "false_alarms": 0
   }
  },
  "samples": {

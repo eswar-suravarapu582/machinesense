@@ -1,9 +1,9 @@
 // Scores a recording and draws its picture away from the page, so the page never freezes.
 import { biggestDifference, closest, fingerprint, logMel } from "./detector.js";
 
-onmessage = async ({ data: { audio, model, limit, filters, bursty }, ports: [reply] }) => {
+onmessage = async ({ data: { audio, model, limit, filters, percentile }, ports: [reply] }) => {
   const frames = logMel(audio, filters);
-  const clip = fingerprint(frames, bursty);
+  const clip = fingerprint(frames, percentile);
   const { score, normal } = closest(clip, model);
   const difference = biggestDifference(clip, normal, model.spread);
   const gaps = Array.from(clip, (x, i) => (x - normal[i]) / model.spread[i]);
