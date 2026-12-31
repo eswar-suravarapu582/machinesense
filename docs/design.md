@@ -54,7 +54,7 @@ The experiment and the live version import the same `alarms.py`. The website can
 | Website and Python give different scores | `test_site.py`: `test_website_and_python_give_the_same_answers` |
 | Website and Python give different alarms or costs | `test_site.py`: `test_website_and_python_give_the_same_alarms` |
 | A letter is missing from the website's fonts | `test_site.py`: `test_the_website_fonts_have_every_letter_it_uses` |
-| A text exists in only one language | `test_app.py`: `test_every_text_has_both_languages` |
+| A text exists in only one language | `test_site.py`: `test_every_text_on_the_website_has_japanese`, and `test_app.py`: `test_every_text_has_both_languages` for the Python version |
 
 GitHub runs the tests at every push. It doesn't have PyTorch, so the tests of the two neural networks are skipped there. Before a result changes, they have to pass on a computer that has it.
 

@@ -1,4 +1,5 @@
 import json
+import re
 import shutil
 import subprocess
 
@@ -55,6 +56,16 @@ def test_the_website_fonts_have_every_letter_it_uses():
             font = TTFont(ROOT / f"site/fonts/{name}-{group}.woff2")
             missing = characters - {chr(code) for code in font.getBestCmap()}
             assert not missing, f"{name}-{group}: run python -m scripts.build_fonts"
+
+
+@needs_node
+def test_every_text_on_the_website_has_japanese():
+    code = "import('./site/text.js').then(({ TEXT }) => console.log(JSON.stringify([TEXT.en, TEXT.ja].map(Object.keys))))"
+    done = subprocess.run(["node", "-e", code], cwd=ROOT, capture_output=True, text=True, check=True)
+    english, japanese = map(set, json.loads(done.stdout))
+    page = set(re.findall(r'data-t="(\w+)"', (ROOT / "site/index.html").read_text(encoding="utf-8")))
+    assert len(page) > 50
+    assert not (english | page) - japanese
 
 
 @needs_node
