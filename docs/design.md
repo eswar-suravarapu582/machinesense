@@ -34,7 +34,7 @@ The experiment and the live version import the same `alarms.py`. The website can
 
 ## Keeping the test honest
 
-- Each recording belongs to one group: `train`, `limit`, `timeline`, `tune` or `report`. Settings were chosen on `tune` and results come from `report`.
+- Each recording belongs to one group: `train`, `limit`, `timeline`, `tune` or `report`. Settings were chosen on `tune`, and the numbers for caught faults and false alarms come from `report`. The main AUC table uses all test clips, like the official baseline, and the README gives the `report` half next to it.
 - The conditions for the alarm rules were written in the log before the results. Our rule failed one of them, and the README says so.
 - The website's samples were drawn once with a fixed seed and stay as they are, wrong answers included.
 - The valve detector was improved after its first results. The README and the log say which numbers that touches.

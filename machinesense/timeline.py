@@ -14,7 +14,7 @@ from machinesense.features import fingerprint
 HOURS = 120
 START = 40  # noise and faults begin
 FULL = 100  # from here a growing fault sounds like the faulty recording
-# develop: for choosing how the rules work. final: used once, with clips we never looked at
+# develop: for choosing how the rules work. final: for the test, with clips kept apart until then
 HALVES = {"develop": "tune", "final": "report"}
 
 

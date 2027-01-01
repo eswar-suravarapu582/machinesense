@@ -150,7 +150,7 @@ Fewer false alarms or more faults found: which is better depends on what each on
 | Subtract | ¥7.8 million | ¥9.9 million |
 | Peer check | ¥8.0 million | **¥9.5 million** |
 
-So the peer check can be the cheapest when checks are expensive, and vote when missed faults matter more. If faults cost little enough, no alarm pays off. These are estimates from the 200 simulated runs. When two rules are less than 10% apart, the runs can't always show which one is cheaper.
+So the peer check can be the cheapest when checks are expensive, and vote when missed faults matter more. If faults cost little enough, no alarm pays off. These are estimates from the 200 simulated runs. When two rules are less than 10% apart, the runs can't always show which one is cheaper. In the second example the peer check beats subtract by only 4%.
 
 One visit is counted for each machine and 8-hour shift with a false alarm, because an alarm that stays on for hours brings one person, not several. The [table](results/tables/alarm_costs.csv) has the shares behind it. The example numbers are mine, except that a [survey by MISUMI](https://jp.misumi-ec.com/media/tech/5836/) (in Japanese) puts one stop caused by a missing spare part at about ¥11.5 million.
 
@@ -255,7 +255,7 @@ The recordings are the pumps, valves, slide rails and fans from the [DCASE 2020 
 
 ## Setup
 
-Tested with Python 3.14 on Windows.
+Tested with Python 3.14 on Windows. GitHub also runs the tests on Linux, without PyTorch.
 
 ```powershell
 python -m venv .venv

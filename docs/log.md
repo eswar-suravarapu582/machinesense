@@ -299,7 +299,7 @@ On the website the detector caught only 9 of the 16 faulty samples. A factory mi
 
 A quick look at the `tune` clips said this would help more than a better model. The detector caught 10.2 of 16 faults from 10 seconds and 15.1 from a minute. Adding BEATs to the 10 seconds gave 11.7. With the usual limit, though, slide rail 06 gave a false alarm in a third of its normal minutes.
 
-**The rules, written down before the exam clips:**
+**The rules, written down before we used the `report` clips for this:**
 
 1. The detector stays as it is. A minute's score is the average of its six scores.
 2. The alarm limit is the lowest of the 95, 96, 97, 98 and 99% points of random normal minutes that keeps false alarms at 5% or less on the `tune` clips. All machines use the same one.
