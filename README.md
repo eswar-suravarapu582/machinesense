@@ -36,7 +36,7 @@ Detectors like this give false alarms when the surroundings change. If a noisy c
 
 My idea is to check the sister machines before adapting. If the other pumps changed at the same time, the cause is probably the room, and the limit can move. If only one pump changed, the limit stays where it is and the alarm goes off.
 
-Comparing a machine with others like it isn't new. It has been done with motors, buses and district heating. I haven't found a paper that uses the other machines to decide when an alarm limit may move, or one that does it with sound ([notes](docs/papers/sister-machines.md)).
+Comparing a machine with others like it isn't new. It has been done with motors, buses and district heating. A paper from December 2026 also lets the group decide when to learn a new normal, but for computer users and with simulated data. I haven't found one that does it with machine sound ([notes](docs/papers/sister-machines.md)).
 
 I tested this against a fixed limit, one that always adapts, one that adapts after a delay, and two simpler ways to use the sister machines. The dataset has no real timeline, so the noise and the slow faults are simulated.
 

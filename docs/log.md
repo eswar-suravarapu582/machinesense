@@ -380,3 +380,48 @@ Most of the time went into drawing the plate, and much of that drawing was unnec
 - A device that still can't keep up gets fewer grains and a lower resolution.
 
 These are numbers from a simulated phone. We still have to try it on a real one.
+
+## Step 9: the rules of the test for the paper
+
+**Written on 1 January 2027, before we downloaded any of the new recordings.**
+
+**A new search changed the plan.** A paper from 15 December 2026 already lets a group of similar users decide when to learn a new normal, and it refuses to learn from suspicious days. That was going to be our next idea. It watches computer users, uses simulated data, and has 40 people in the group that changed ([notes](papers/sister-machines.md)). So the paper can't claim the idea itself. It can ask something they didn't: what happens with two sister machines, and with noise that raises the scores and hides the faults at the same time?
+
+**The question.** A whole room gets louder. Which alarm rule gives few false alarms and still finds a fault that grows slowly, when each machine has only two sisters?
+
+**New recordings.** We had planned to use DCASE 2023, but it has only one machine of each kind, so there are no sisters to compare. Instead:
+
+| For | Recordings | Why |
+|---|---|---|
+| Choosing how the rules work | The 16 machines we know, and the factory noise that comes with the slide rail of DCASE 2025 | We have seen their results already, so they can't test anything new |
+| The test | 12 other machines from DCASE 2020, three each of pumps, fans, slide rails and valves, and the noise that comes with the fan and the gearbox of DCASE 2025 | Same collection and same kinds, and we have never used them |
+
+The organisers published separately which test clips are faulty. We may use the normal training clips of the 12 machines to train their detectors and set their limits. We open the list of faults only after the rules and the code are frozen.
+
+**Rules we compare.** The six from step 5, and three more:
+
+- **Careful peer check**, our new one: like the peer check, but it learns nothing while a machine is stranger than its sisters.
+- **Careful alone:** a machine learns its new normal without asking its sisters, but never from hours in which it alarms. A 2026 paper on satellites stops learning in the same way. It shows whether the sisters are needed.
+- **Group gate:** the rule from the December paper, rebuilt for one score per machine.
+
+**How we will judge.**
+
+- The days are built as in step 5: five days, one clip an hour, noise from hour 40, a fault that grows until hour 100. The main test is again noise at -5 dB, with limits that allow 1% alarms in quiet hours.
+- Each kind of machine gets 50 runs, 200 in all. Every rule gets the same runs and the same detector.
+- There are only 12 machines, and many runs share the same ones. So the 95% ranges come from drawing the machines again, not only the runs. This makes them wider than in step 5.
+- "Better by more than chance" means that this range doesn't include zero.
+
+**When the careful peer check counts as a success.** All four must be true:
+
+1. It gives at most half as many false alarms in noise as the fixed limit.
+2. The share of slow faults still alarming at the end is at most 5 points below the fixed limit.
+3. Against vote, and also against subtract, it is better on false alarms in noise or on faults found during noise, by more than chance, and not worse by more than 5 points on the other.
+4. It finds more faults during noise than the old peer check, by more than chance.
+
+The first three are the conditions of step 5, unchanged. If one fails, we say so, and the paper recommends the rule that did best.
+
+**What we also report, whatever it shows:** noise at 0 and -10 dB, noise only during the day shift, noise near a single machine, two machines failing at once, and the main test again with BEATs as the detector. None of these can turn a failure into a success.
+
+**What we promise.** The test runs once. If we find a bug afterwards, we fix it, run it again and publish both results.
+
+**What this test can't show.** The noise was recorded in real factories, but we mix it in by computer. The slow faults are simulated too, and the three machines were not recorded side by side.
