@@ -7,7 +7,7 @@ noise is added to all four here, a little louder for some than for others.
 
 import numpy as np
 
-from machinesense.data import MACHINE_TYPES, describe
+from machinesense.data import DATA_DIR, MACHINE_TYPES, describe
 from machinesense.detectors import NearestNeighbour
 from machinesense.features import fingerprint
 
@@ -49,6 +49,12 @@ def choose(manifest, kind, half):
             else:
                 noise.append(normal)
     return machines, noise
+
+
+def factory_noise(half):
+    """Noise from real factories, for choosing the paper's rules: the clips of the DCASE 2025 slide rail."""
+    clips = sorted((DATA_DIR / "noise/slider/supplemental").glob("*.wav"))
+    return [halve([c.relative_to(DATA_DIR).as_posix() for c in clips], half)]
 
 
 class Machine:

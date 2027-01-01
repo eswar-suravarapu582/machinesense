@@ -1,0 +1,12 @@
+rule,false_alarms_quiet,false_alarms_noise,faults_noticed,hours_to_notice,faults_still_alarming,faults_found_in_noise,both_failing_still_alarming
+fixed,1.0,58.3,99.5,23.0,86.5,14.8,86.5
+always adapts,1.1,7.8,64.5,30.0,0.0,0.0,0.2
+delayed,1.1,23.9,94.5,24.0,21.0,17.5,23.8
+vote,1.0,9.9,99.5,24.0,86.8,49.0,47.6
+subtract,0.9,5.7,98.8,26.0,82.5,40.5,39.0
+peer check,1.0,5.6,99.5,23.0,86.2,33.2,29.5
+careful peer check,1.0,8.2,99.5,23.0,86.2,46.8,49.6
+careful alone,0.9,11.6,29.0,80.0,16.5,16.5,18.5
+"careful alone, remembers 48 hours, trusts below 65%",1.2,13.1,65.5,56.5,44.5,43.8,44.5
+"group gate, trusts below 65%, moves by 0.58",1.0,7.6,88.5,28.0,59.8,23.5,7.2
+group gate,1.0,2.8,71.5,35.0,29.2,7.2,0.4

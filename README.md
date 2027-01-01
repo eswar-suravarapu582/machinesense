@@ -294,7 +294,7 @@ python -m scripts.draw_figures
 | Folder | Contents |
 |---|---|
 | `machinesense/` | The Python package |
-| `scripts/` | `prepare_data`, `prepare_paper_data`, `prepare_beats`, `evaluate`, `benchmark`, `run_experiment`, `draw_figures`, `check_minutes`, `build_demo`, `build_site`, `build_alarms`, `build_fonts`, `build_replay` and `check_pipeline` |
+| `scripts/` | `prepare_data`, `prepare_paper_data`, `prepare_beats`, `evaluate`, `benchmark`, `run_experiment`, `choose_paper_rules`, `draw_figures`, `check_minutes`, `build_demo`, `build_site`, `build_alarms`, `build_fonts`, `build_replay` and `check_pipeline` |
 | `demo/` | Sample clips, fingerprints and alarm limits for the web demo |
 | `site/` | The website, with the detector and the alarm rules rewritten in JavaScript |
 | `tests/` | Automatic checks |

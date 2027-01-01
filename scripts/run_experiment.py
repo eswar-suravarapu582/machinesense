@@ -16,7 +16,7 @@ from threadpoolctl import threadpool_limits
 from machinesense import alarms
 from machinesense.data import DATA_DIR, MACHINE_TYPES, MANIFEST, load_manifest
 from machinesense.features import load_clip
-from machinesense.timeline import FULL, HALVES, HOURS, START, Machine, choose, quiet_days, simulate
+from machinesense.timeline import FULL, HALVES, HOURS, START, Machine, choose, factory_noise, quiet_days, simulate
 
 RESULTS = MANIFEST.parent / "results"
 LEVELS = (-10, -5, 0)  # noise loudness in dB, compared with the machines
@@ -30,9 +30,13 @@ MEASURES = ["false_alarms_quiet", "false_alarms_noise", "faults_noticed", "hours
             "faults_still_alarming", "faults_found_in_noise", "both_failing_still_alarming"]  # fmt: skip
 
 
-def play(kind, half, level=None):
-    """Simulate all runs at one noise level, or quiet days if there is none, and keep the scores."""
-    file = DATA_DIR / "timelines" / f"{kind}_{half}_{'quiet' if level is None else level}.npz"
+def play(kind, half, level=None, factory=False):
+    """Simulate all runs at one noise level, or quiet days if there is none, and keep the scores.
+
+    The noise is the sound of another machine, or with `factory` noise from a real factory.
+    """
+    name = f"{kind}_{half}_{'quiet' if level is None else level}{'_factory' if factory else ''}"
+    file = DATA_DIR / "timelines" / f"{name}.npz"
     if not file.exists():
         clips, noise = choose(load_manifest(), kind, half)
         machines = [Machine(c, kind, lambda p: load_clip(DATA_DIR / p)) for c in clips.values()]
@@ -41,7 +45,8 @@ def play(kind, half, level=None):
             rng = np.random.default_rng([*seed, 99])
             out = {"quiet": np.array([quiet_days(machines, rng) for _ in range(QUIET_RUNS)])}
         else:
-            runs = [simulate(machines, noise, level, np.random.default_rng([*seed, level + 100, run])) for run in range(RUNS[half])]
+            noise, count = (factory_noise(half), RUNS["final"]) if factory else (noise, RUNS[half])
+            runs = [simulate(machines, noise, level, np.random.default_rng([*seed, level + 100, run])) for run in range(count)]
             out = {name: np.array([days[name] for days, _ in runs]) for name in runs[0][0]}
             out["failing"] = np.array([failing for _, failing in runs])
         file.parent.mkdir(exist_ok=True)

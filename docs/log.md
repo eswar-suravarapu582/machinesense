@@ -454,3 +454,80 @@ We also checked that no noise clip for choosing shares a piece of sound with a c
 - **What "frozen" means.** All code and settings are on GitHub before we download the list of faulty clips, and we write down that commit here.
 
 **The new ranges are strict.** We tried them on the results of step 5. There the peer check found 11 points fewer faults in noise than subtract. Drawing only the runs again gave a range from 3.5 to 19 fewer. Drawing the machines too gives a range from about 26 fewer to 3 more, so that gap could be chance. The gap of 17 points to vote is still more than chance, from about 3 to 32 fewer. With so few machines, a difference in faults found has to be about 15 points before we can call it more than chance. For false alarms about 1.5 points are enough. If a difference is smaller than that, the condition isn't met, and we'll say that the test couldn't decide.
+
+### Choosing the three new rules
+
+**Written on 1 January 2027, before any of these rules had run.** We use only the 16 old machines and the slide rail noise. Each new rule gets six versions, so none has more chances than the others.
+
+| Rule | What changes between the six versions |
+|---|---|
+| Careful peer check | A machine stops learning when its gap to the sisters is larger than in 90, 95 or 99% of the quiet hours. Until it has learned something, it keeps its old normal or takes away the sisters' present level |
+| Careful alone | It remembers the last 12, 24 or 48 hours it trusted. It trusts an hour below 100% or 65% of its alarm limit |
+| Group gate | It trusts an hour below 65% (as in the paper), 80% or 100% of its limit. The group has to move by 0.58 (as in the paper) or by half of that |
+
+**The days.** Noise at -5 dB, now from a real factory: 50 of the 100 slide rail clips for choosing and the other 50 for a rehearsal. Each kind of machine gets 50 runs, 200 in all, from the first half of the old clips. We judge every run in groups of three, leaving out one machine that never fails, and do that for both such machines. Groups of four are reported too.
+
+**The choice.** All limits allow 1% alarms in quiet hours. We look at the versions that give no more false alarms in noise than vote, and whose slow faults are at most 5 points below the fixed limit. Of these we take the one that finds the most faults in noise. If others are within 2 points of it, we take the one with the fewest false alarms. If no version manages both conditions, we take the one with the fewest false alarms in noise.
+
+**After that, one rehearsal** with all nine rules on the second half of the old clips. It shows what to expect, but it isn't evidence for the paper, because we know these machines already. We add no more versions after seeing it.
+
+**How we rebuilt the group gate.** The paper watches nine things about each user once a day. We have one score per machine and hour, so some parts had to change:
+
+- We leave out the part about the time of day and scale the other three weights up to a total of 1.
+- Only a higher score counts as strange. A low score means very normal.
+- The history starts with typical scores from the quiet days, where the paper uses its first 30 days.
+- The paper doesn't say how far one user must move to count as agreeing with the group. We use 0.25, which it does give for a similar step.
+- It sets a smallest width for the usual scores but doesn't give the number. We use half the width of the quiet days.
+- The paper limits how far its alarm limit can move. With a history of trusted scores only, ours would always sit at the lower end, so we keep it there.
+
+**What we chose, written before the rehearsal.** `python -m scripts.choose_paper_rules` makes the full [table](../results/tables/paper_rules_choice.csv) with all 18 versions. Groups of three, 200 runs:
+
+| | False alarms in noise | Slow faults still alarming at the end | Faults found during noise |
+|---|---|---|---|
+| Fixed limit | 57.0% | 84.5% | 17.5% |
+| Vote | 10.0% | 81.8% | 48.2% |
+| Subtract | 5.8% | 77.2% | 39.5% |
+| Peer check | 5.4% | 84.0% | 32.2% |
+| **Careful peer check**, learns up to 90%, until then takes the sisters' level away | 7.9% | 84.0% | 49.5% |
+| **Careful alone**, remembers 12 hours, trusts below 100% | 8.8% | 20.0% | 23.2% |
+| **Group gate**, trusts below 100%, moves by 0.29 | 2.3% | 25.8% | 10.5% |
+
+All six versions of the careful peer check met both conditions. They found 43.8 to 50.8% of the faults in noise, so the idea helps whatever the settings are.
+
+**Our way of choosing had a flaw.** No version of the other two rules kept the slow faults, so the choice fell on the version with the fewest false alarms. That is a version that hardly ever gives an alarm. We don't change the choice now that we have seen the numbers. But judging a rule only by its most careful version would be unfair, above all for the group gate, which is someone else's idea. So for these two we also report the version that found the most faults, in the rehearsal and in the final test. For careful alone that is 48 hours and 65% (10.9% false alarms, 38.5% of the faults). For the group gate it is exactly the paper's own setting, 65% and 0.58 (5.6% and 25.0%). None of this changes our four conditions, because they don't use these rules.
+
+**What we expect from the rehearsal.** Conditions 1 and 2 pass. The other two are close: the careful peer check finds about as many faults as vote with 2 points fewer false alarms, and 10 points more than subtract with 2 points more.
+
+**The rehearsal, run once on 1 January 2027.** Second half of the old clips, the other 50 noise clips, groups of three, 200 runs ([table](../results/tables/paper_rules_rehearsal.csv)):
+
+| | False alarms in noise | Hours to notice a slow fault | Slow faults still alarming at the end | Faults found during noise |
+|---|---|---|---|---|
+| Fixed limit | 58.3% | 23 | 86.5% | 14.8% |
+| Always adapts | 7.8% | 30 | 0% | 0% |
+| Delayed | 23.9% | 24 | 21.0% | 17.5% |
+| Vote | 9.9% | 24 | 86.8% | 49.0% |
+| Subtract | 5.7% | 26 | 82.5% | 40.5% |
+| Peer check | 5.6% | 23 | 86.2% | 33.2% |
+| **Careful peer check** | 8.2% | 23 | 86.2% | 46.8% |
+| Careful alone | 11.6% | 80 | 16.5% | 16.5% |
+| Careful alone, the version that finds most | 13.1% | 56.5 | 44.5% | 43.8% |
+| Group gate | 2.8% | 35 | 29.2% | 7.2% |
+| Group gate with the paper's setting | 7.6% | 28 | 59.8% | 23.5% |
+
+1. **Passed.** 8.2% false alarms in noise, against 58.3% for the fixed limit.
+2. **Passed.** 86.2% of the slow faults still alarm at the end, 0.2 points below the fixed limit.
+3. **Passed against vote, not against subtract.** Vote gives 1.7 points more false alarms (95% range 0.6 to 2.8) and finds 2.2 points more faults (from 7.3 fewer to 10.2 more). Against subtract ours finds 6.2 points more faults, but the range goes from 0.5 fewer to 14.5 more. It also gives 2.5 points more false alarms (1.2 to 3.9).
+4. **Passed.** It finds 13.5 points more faults in noise than the old peer check (5.9 to 22.9). The price is 2.7 points more false alarms.
+
+So the rule doesn't meet all our conditions in the rehearsal. What we learned:
+
+- **Not learning while strange repairs the weakness of step 5.** For valves the peer check finds 47% of the faults in noise and the careful one 83%.
+- **The sisters are needed.** Without them, a careful machine loses most slow faults, because a fault that grows slowly never looks strange enough from one hour to the next.
+- **The group gate loses many slow faults too.** It learns from every hour it trusts, also in a quiet room. It was made for 40 people, and here it has three machines, so this says nothing about its own use.
+- **The gain over subtract comes from a few machines.** Four of the 16 make nearly all of it. For the other twelve the gap is between 7 points fewer and 5 points more.
+
+**What to expect from the final test.** We drew 300 made-up final tests with 12 machines from these results. Conditions 1, 2 and 4 aren't in doubt there. The one against vote passed in about half of them and the one against subtract in about a fifth. All of them passed together in about 1 of 7. This is a rough estimate from machines we know. Subtract is the rule to beat, and with 12 machines we may not be able to tell the two apart.
+
+**More machines would help most, but we found no clean source.** [DCASE 2021](https://zenodo.org/records/4562016) has more recordings of the same kinds, in numbered sections. Its description says that the same product may appear in several sections and that one section may hold different products. So we can't tell which machines are sisters, and the test stays as planned.
+
+**We stop changing the rule here.** One of the other five versions may look better on these numbers, but picking it now would only fit the rule to machines we know. We wrote the careful peer check a second time in plain Python, without the project's own functions, and got the same 8.22% and 46.75%. Running the whole choice twice gave the same table.

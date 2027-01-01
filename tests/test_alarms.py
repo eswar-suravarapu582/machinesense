@@ -2,13 +2,14 @@ import numpy as np
 import pytest
 
 from machinesense import alarms
+from scripts.choose_paper_rules import VERSIONS
 
 HOUR = np.arange(100.0)
 pytestmark = pytest.mark.filterwarnings("ignore:All-NaN", "ignore:Mean of empty")
 
 
 def four(*rows):
-    """Scores of four machines. A single number stands for the same score in every hour."""
+    """Scores of four machines, or of three. A single number stands for the same score in every hour."""
     return np.array([np.full(100, row) if np.isscalar(row) else row for row in rows], dtype=float)
 
 
@@ -106,22 +107,97 @@ def test_peer_check_ignores_short_pauses_in_the_noise():
     assert (adjusted[0, 60:] == 4).all()
 
 
-@pytest.mark.parametrize("name", alarms.RULES)
+def test_a_change_ends_after_enough_normal_hours():
+    assert alarms.change_began([0, 1, 0, 0, 1, 0, 0, 0, 1], calm=3) == [None, 1, 1, 1, 1, 1, 1, None, 8]
+
+
+ROOM = np.where(HOUR >= 40, 3, 0)
+
+
+@pytest.mark.parametrize("machines", [3, 4])
+def test_careful_peer_check_adapts_when_the_whole_room_changes(machines):
+    scores = four(ROOM, ROOM + 1, ROOM, ROOM)[:machines]
+    adjusted = alarms.careful_peer_check(scores, sister_limit=1, gap_limit=1.5)
+    assert (adjusted[1, :40] == 1).all() and (adjusted[:, 40:] == 0).all()
+
+
+@pytest.mark.parametrize("machines", [3, 4])
+def test_careful_peer_check_never_learns_a_fault(machines):
+    """The noise stops for a while. When it is back, the peer check learns the fault and the careful one doesn't."""
+    room = np.where((HOUR >= 40) & ((HOUR < 60) | (HOUR >= 70)), 3, 0)
+    scores = four(room + np.where(HOUR >= 65, 4, 0), room, room, room)[:machines]
+    careful = alarms.careful_peer_check(scores, sister_limit=1, gap_limit=1)
+    with_sisters = alarms.careful_peer_check(scores, sister_limit=1, gap_limit=1, use_sisters=True)
+    assert (alarms.peer_check(scores, sister_limit=1)[0, 70:] == 0).all()
+    assert (careful[0, 70:] == 7).all()  # its old normal
+    assert (with_sisters[0, 70:] == 4).all()  # only what the sisters don't have
+    assert (careful[1, 75:] == 0).all()
+
+
+def test_careful_peer_check_skips_the_strange_hours():
+    bang = np.where((HOUR >= 40) & (HOUR < 50), 5, 0)
+    adjusted = alarms.careful_peer_check(four(ROOM + bang, ROOM, ROOM), sister_limit=1, gap_limit=1)
+    assert (adjusted[0, 40:50] == 8).all() and (adjusted[0, 50:] == 0).all()
+
+
+def test_careful_alone_follows_a_slow_change_but_not_a_jump():
+    slow, jump = HOUR / 50, np.where(HOUR >= 40, 3, 0)
+    adjusted = alarms.careful_alone(four(slow, jump, 0), trust_limit=1, hours=12)
+    assert adjusted[0, 99] == pytest.approx(99 / 50 - 92.5 / 50)  # the middle of hours 87 to 98
+    assert (adjusted[1, 40:] == 3).all()  # it alarms, so it never learns the new level
+
+
+USUAL = np.random.default_rng(1).normal(0, 0.5, 1000)
+
+
+@pytest.mark.parametrize("machines", [3, 4])
+def test_group_gate_learns_what_the_whole_room_does(machines):
+    scores = np.random.default_rng(2).normal(0, 0.3, (machines, 100)) + np.where(HOUR >= 40, 1, 0)
+    limit = np.quantile(alarms.group_gate(scores[:, :40], np.inf, USUAL), 0.995)
+    result = alarms.group_gate(scores, 0.65 * limit, USUAL)
+    assert np.median(result[:, 40]) > limit / 2  # the first hour still looks strange
+    assert (result[:, 70:] > limit).mean() < 0.05
+
+
+@pytest.mark.parametrize("machines", [3, 4])
+def test_one_strange_machine_cannot_open_the_group_gate(machines):
+    scores = np.random.default_rng(2).normal(0, 0.05, (machines, 100))
+    broken = scores.copy()
+    broken[0, 40:] += 4
+    before, after = (alarms.group_gate(s, 1, USUAL) for s in (scores, broken))
+    assert (after[0, 40:] > 5).all()
+    assert np.abs(after[1:, 40:] - before[1:, 40:]).max() < 0.1
+
+
+def test_group_gate_by_hand():
+    """One hour, everybody at twice the usual width, before the gate can open."""
+    usual = np.array([-1.0, 0, 1] * 100)
+    width = 1.4826 * np.median(np.abs(alarms.typical(usual, 28)))
+    result = alarms.group_gate(np.full((3, 1), 2 * width), np.inf, usual)
+    assert result == pytest.approx(np.full((3, 1), 2.0))  # 2 alone, 2 in the group, and 2 is their mean
+
+
+NEW_LIMITS = {"sisters": 1, "gap": {90: 1, 95: 1.5, 99: 2}, "alone": {12: 2, 24: 2, 48: 2}, "group": 3, "usual": USUAL}
+EVERY_RULE = alarms.RULES | {" ".join(name): lambda s, _, rule=rule: rule(s, NEW_LIMITS) for name, rule in VERSIONS.items()}
+
+
+@pytest.mark.parametrize("name", EVERY_RULE)
+@pytest.mark.parametrize("machines", [3, 4])
 class TestEveryRule:
     scores = np.random.default_rng(0).normal(0, 1, (4, 100)) + np.where(HOUR >= 40, 2, 0)
 
-    def test_never_uses_the_future(self, name):
+    def test_never_uses_the_future(self, name, machines):
         changed = self.scores.copy()
         changed[:, 70:] += 50
-        before, after = (alarms.RULES[name](s, 1)[:, :70] for s in (self.scores, changed))
+        before, after = (EVERY_RULE[name](s[:machines], 1)[:, :70] for s in (self.scores, changed))
         assert np.array_equal(before, after)
 
-    def test_leaves_the_original_scores_alone(self, name):
+    def test_leaves_the_original_scores_alone(self, name, machines):
         original = self.scores.copy()
-        alarms.RULES[name](self.scores, 1)
+        EVERY_RULE[name](self.scores[:machines], 1)
         assert np.array_equal(self.scores, original)
 
-    def test_only_the_missing_hours_stay_missing(self, name):
-        gaps = self.scores.copy()
-        gaps[0, 50] = gaps[1, 30:60] = gaps[3] = np.nan  # one clip, more than a day, a whole machine
-        assert np.array_equal(np.isnan(alarms.RULES[name](gaps, 1)), np.isnan(gaps))
+    def test_only_the_missing_hours_stay_missing(self, name, machines):
+        gaps = self.scores[:machines].copy()
+        gaps[0, 50] = gaps[1, 30:60] = gaps[-1] = np.nan  # one clip, more than a day, a whole machine
+        assert np.array_equal(np.isnan(EVERY_RULE[name](gaps, 1)), np.isnan(gaps))
