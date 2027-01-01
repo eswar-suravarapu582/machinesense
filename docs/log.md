@@ -531,3 +531,94 @@ So the rule doesn't meet all our conditions in the rehearsal. What we learned:
 **More machines would help most, but we found no clean source.** [DCASE 2021](https://zenodo.org/records/4562016) has more recordings of the same kinds, in numbered sections. Its description says that the same product may appear in several sections and that one section may hold different products. So we can't tell which machines are sisters, and the test stays as planned.
 
 **We stop changing the rule here.** One of the other five versions may look better on these numbers, but picking it now would only fit the rule to machines we know. We wrote the careful peer check a second time in plain Python, without the project's own functions, and got the same 8.22% and 46.75%. Running the whole choice twice gave the same table.
+
+### Asking a person
+
+**Written on 1 January 2027 at 23:22, before any of this ran.** Sometimes a sound is strange and the system can't know if the machine is broken. Then it can ask a worker. [Hitachi's way](https://arxiv.org/abs/2408.05493) asks about the strangest sounds and a few random ones, and never looks at other machines. Can the sister machines answer some of these questions first, so that the worker gets fewer?
+
+This is a second question for the paper's test. The first one and its four conditions stay as they are.
+
+**What we compare.** The detector, the simulated days, the worker and the way the alarm limit is set are the same for all.
+
+| System | Which sound it asks about | What the sisters do |
+|---|---|---|
+| Nobody is asked | None | Nothing |
+| Random | Any sound, by chance | Nothing |
+| Hitachi's way | The strangest, and a few random ones | Nothing |
+| **Ours** | Strange by itself and compared with its sisters: the smaller of the two counts | If the whole room changed and the machine is no stranger than its sisters, it learns the sound as normal without a question |
+| Ours, only choosing | Same as ours | They help to choose, but answer nothing |
+| Ours, only answering | None | They answer, and no person is asked |
+
+We also show the careful peer check, which asks nobody.
+
+**The worker.** Gets 1, 2 or 4 questions a day for a group of three machines. The main test is 2 a day, one per shift in a factory with two shifts. The worker is simulated, and calls a machine broken once its fault has grown halfway (hour 70). We also report workers who notice after a quarter or three quarters, and one whose answers are wrong 1 time in 10. The alarm limits always come from quiet days with a worker who is right.
+
+**What an answer does.** After "healthy" the detector adds the sound to its normal ones. After "broken" the fault counts as found: the alarm stays on, nobody asks about this machine again, and its sisters are no longer compared with it.
+
+**Where we differ from Hitachi's paper:**
+
+- Their budget starts at zero. Our five days are a piece of a longer time, so ours starts as if the questions had been spread evenly.
+- They also score how similar a sound is to known faults. We leave that out, because here a machine with a known fault stays in alarm. The paper doesn't say how much this part counts either.
+- The asking limit changes by a percentage, so the score must be positive. We use e to the power of our usual score, where 0 is normal and 1 is as strange as the strangest 5%. The limit starts at the 90th percentile of quiet days.
+- Their stream has one machine. Ours has three, which share one worker and one limit. Within an hour they come in random order, the same for every system.
+
+**Recordings that come twice.** The simulated days draw some recordings more than once. If the detector has learned one of them, it would recognise it perfectly, and that helps whoever learns most. So a learned sound is never used to judge an hour with the same machine recording or the same noise recording.
+
+**How we choose the settings.** Hitachi's way and ours get the same four versions. The asking limit moves by 1% per sound (the paper's value) or by 5%, because our days are short. A newly learned sound counts as wide as a typical normal one, or as far as its closest neighbour, like the other normal sounds. We take the version with the highest share of faults found in noise minus false alarms in noise, with 2 questions a day, on the first half of the old clips and in groups of three. The second setting is chosen for Hitachi's way and then used by every system, so the choice can't favour ours. Then one rehearsal follows on the second half.
+
+**When ours counts as a success.** All four must be true. Averages and ranges work as in the rules above.
+
+1. With 2 questions a day, it is better than Hitachi's way and better than random: on false alarms in noise or on faults found during noise, by more than chance, and at most 5 points worse on the other. This only counts if it asked at most 5% more questions.
+2. With 1 question a day, it is at most 5 points worse than Hitachi's way with 2, on false alarms in noise, faults found during noise and slow faults still alarming.
+3. With 2 questions a day, the share of slow faults still alarming is at most 5 points below Hitachi's way.
+4. With 2 questions a day, it is better than the careful peer check, in the sense of condition 1. Otherwise asking isn't worth the worker's time.
+
+**What we chose, written on 1 January 2027 at 23:47, before the rehearsal.** `python -m scripts.choose_asking` makes the full [table](../results/tables/asking_choice.csv). First half of the old clips, groups of three, 200 runs, 2 questions a day:
+
+| | False alarms in noise | Faults found during noise | Fault confirmed by the worker | Slow faults still alarming |
+|---|---|---|---|---|
+| Hitachi's way, limit moves by 5% | 54.0% | 20.8% | 83.2% | 97.5% |
+| **Ours**, limit moves by 1% | 29.3% | 74.5% | 93.5% | 99.2% |
+
+In both, a learned sound counts as far as its closest neighbour. That was the better setting for Hitachi's way, and it helps ours much more: with the other one ours finds only 32.5% of the faults. The chosen setting is also how our detector treats its other normal sounds.
+
+Two things to keep in mind when reading this table:
+
+- "Found" means that the broken machine is the only one in alarm. With Hitachi's way the worker confirms most of the faults too, but the healthy machines around it are often still in alarm because of the noise.
+- Every way of asking gives far more false alarms in noise than the careful peer check, which asks nobody and had 7.9% on the same days.
+
+**What we expect from the rehearsal.** Ours should beat Hitachi's way. We don't know about random, because it hasn't run yet. We expect condition 4 to fail: ours finds more faults than the careful peer check, but has over 20 points more false alarms in noise, and only 5 are allowed. We leave the plan as it is and run it anyway.
+
+**The rehearsal, run once on 1 January 2027.** Second half of the old clips, the other 50 noise clips, groups of three, 200 runs, 2 questions a day ([table](../results/tables/asking_rehearsal.csv) with 1 and 4 questions and the other workers):
+
+| | Questions asked a day | False alarms in noise | Faults found during noise | Fault confirmed by the worker | Slow faults still alarming |
+|---|---|---|---|---|---|
+| Nobody is asked | 0 | 58.3% | 14.8% | 0% | 86.5% |
+| Random | 1.91 | 55.0% | 19.0% | 75.8% | 95.8% |
+| Hitachi's way | 2.19 | 54.6% | 18.2% | 82.0% | 97.2% |
+| **Ours** | 2.18 | 29.6% | 73.0% | 89.8% | 99.2% |
+| Ours, only choosing | 2.20 | 54.1% | 20.0% | 83.8% | 98.0% |
+| Ours, only answering | 0 | 31.2% | 29.2% | 0% | 85.2% |
+| Careful peer check, nobody is asked | 0 | 8.2% | 46.8% | 0% | 86.2% |
+
+1. **Passed against Hitachi's way, not against random.** Ours gives 25 points fewer false alarms than Hitachi's way (95% range 20 to 29) and finds 55 points more faults (45 to 64). Against random the gaps are as large, but ours asked 14% more questions, and we allowed 5%. Random asks less because it doesn't use the questions that are free once a machine is known to be broken.
+2. **Passed.** With 1 question a day, ours gives 30.2% false alarms and finds 69.5% of the faults. Hitachi's way with 2 gives 54.6% and finds 18.2%.
+3. **Passed.** 99.2% of the slow faults still alarm at the end, and 97.2% with Hitachi's way.
+4. **Not passed.** Ours finds 26 points more faults than the careful peer check (10 to 44). But it gives 21 points more false alarms in noise (18 to 25), and only 5 were allowed.
+
+So asking doesn't meet all our conditions in the rehearsal. What we learned:
+
+- **The sisters are good at answering, not at choosing.** When they only choose the question, the result is about the same as Hitachi's way. The gain comes from the sounds they let the detector learn without a question.
+- **The sisters and the worker need each other.** Alone, the sisters' answers find 29% of the faults, and a worker's 2 answers a day about 20%. Together it is 73%: the sisters calm most of the healthy machines, and the worker confirms the broken one.
+- **Most of the gap to Hitachi's way is about healthy machines.** With their way the worker confirms 82% of the faults, and with ours 90%. But "found" also means that no healthy machine is in alarm, and with their way the noise keeps them in alarm. Their paper tested one machine at a time with its sounds in mixed order, not days in which a whole room gets louder.
+- **Learning single sounds isn't enough in a noisy room.** The sisters answer for healthy machines in about 83% of the noisy hours, and still 30% false alarms are left. Taking the sisters' level away, as the careful peer check does, works better.
+- **The sisters are often wrong about a broken machine.** In a noisy room a broken machine is often no stranger than its sisters. From hour 70 on, the rule would learn its sound as normal in 14% of the hours for valves and up to 61% for pumps. For pumps the worker confirms 75% of the faults with ours and 85% with Hitachi's way.
+- **More questions hardly help ours.** With 1, 2 and 4 a day it finds 69.5%, 73.0% and 76.5%.
+- **A wrong answer is expensive.** If 1 answer in 10 is wrong, false alarms in a quiet room rise from 1% to between 22 and 26% with every way of asking, because a healthy machine called broken stays in alarm until the end. In a factory someone should look twice before a machine counts as broken.
+- When the worker notices faults earlier or later, ours changes little (71.0% and 71.2% found).
+
+The gain over Hitachi's way is there for all 16 machines, from 21 to 80 points more faults found. That makes it more solid than the gap to subtract in the first rehearsal, which came from four machines.
+
+**To decide before the final test:** how random gets as many questions as the others, and if the worker and the sisters' answers should be combined with the careful peer check instead of a fixed limit. Any change will be written here first, with the note that we made it after seeing these results.
+
+**How we checked it.** We wrote Hitachi's way and ours a second time in simple separate code. It gave the same numbers for the choice and for the rehearsal. Without questions, the system gives exactly the results of the fixed limit in the rehearsal of the alarm rules. Running the whole choice twice gave the same table.

@@ -1,0 +1,9 @@
+system,limit_moves_by,learned_sound_counts,chosen,false_alarms_quiet,false_alarms_noise,faults_noticed,hours_to_notice,faults_still_alarming,faults_found_in_noise,both_failing_still_alarming,faults_confirmed_in_noise,questions_a_day
+Hitachi's way,0.01,like a typical one,,0.9,56.8,100.0,23.0,96.5,17.2,98.2,85.50,2.20
+Hitachi's way,0.05,like a typical one,,0.9,56.6,100.0,23.0,97.5,17.8,98.4,83.25,2.19
+Hitachi's way,0.01,to its closest neighbour,,0.9,54.2,100.0,23.0,96.5,20.0,98.1,85.50,2.20
+Hitachi's way,0.05,to its closest neighbour,yes,0.9,54.0,100.0,23.0,97.5,20.8,98.5,83.25,2.19
+ours,0.01,like a typical one,,0.9,48.7,100.0,23.5,99.2,32.5,100.0,92.25,2.19
+ours,0.05,like a typical one,,0.9,48.6,100.0,23.5,98.5,32.8,100.0,92.50,2.18
+ours,0.01,to its closest neighbour,yes,0.9,29.3,100.0,23.5,99.2,74.5,99.9,93.50,2.18
+ours,0.05,to its closest neighbour,,0.9,29.3,100.0,23.0,98.5,73.0,100.0,92.50,2.18

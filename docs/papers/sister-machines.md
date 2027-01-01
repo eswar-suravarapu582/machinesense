@@ -20,6 +20,8 @@ Comparing a machine with others like it is an old idea, and it has already cut f
 | [Steadier sound alarms](https://doi.org/10.1109/jiot.2026.3711873), Gong and Lin, 2026 | Smooths the scores of machine sounds over time, so alarms don't flicker. Tested on MIMII, the collection we use | No comparison with sister machines in the abstract | Abstract only |
 | [Model factory sounds](https://arxiv.org/abs/2612.49166), Tomono and others, 2026 | Real recordings of four devices on a production line. Five weeks later, a detector called 80 to 95% of the sound of one healthy spray unit strange, but not that of the other | Describes the problem and doesn't test alarm rules. Only two of the devices are alike | Full text |
 | [Asking a person](https://arxiv.org/abs/2408.05493), Ho and others at Hitachi, 2024 | Asks for labels on the strangest clips and on some random ones, and updates the sound detector with them | No comparison with other machines | Full text |
+| [Correcting a detector by hand](https://arxiv.org/abs/2608.17775), Abbas and others, 2026 | An expert corrects a detector for product photos by adding a photo to its normal ones, as we do with sounds. Choosing the photos cleverly was no better than taking any | Photos, and no comparison with other machines. The expert is simulated, as in our test | Abstract only |
+| [Labels for a fleet](https://doi.org/10.1080/24725854.2022.2074579), Peng and others, 2022 | Chooses which samples from a large fleet an expert should label, so that few labels are enough | The abstract doesn't say that the other vehicles help to choose, or answer instead of the expert | Abstract only |
 | [Scene-aware limits](https://arxiv.org/abs/2111.10897), Singh and others, 2021 | Picks an alarm limit for machine sound from three noise levels | Doesn't adapt over time or use other machines | Full text |
 | [Sound detector on small boards](https://arxiv.org/abs/2611.15465), Zewail and others, 2026 | Keeps learning while it runs, but only from sounds it has judged normal | One machine at a time, with no comparison | Searched the full text |
 | [Two machines at once](https://doi.org/10.3390/electronics15225413), Ogbebor and others, 2026 | Plays a second machine over the first, with recordings from MIMII. Detectors get much worse. For some machines a new alarm limit repairs most of it, but for the one with short bursts of sound no limit helps | No limit that adapts over time in the abstract | Abstract only |
@@ -35,7 +37,7 @@ Sensor networks have used a similar vote for years: if the neighbours see it too
 1. Does it work for machine sound, with only two or three sister machines instead of 40?
 2. Factory noise raises the scores of healthy machines and hides the faults of broken ones at the same time. Which rule copes best with both?
 3. Is a rule that learns worth it at all, or is subtracting the sisters' score enough? The wind turbine study points to subtracting, but with only six heat faults.
-4. Can the sisters decide when to ask a person, so fewer questions are needed?
+4. Can the sisters decide when to ask a person, so fewer questions are needed? We searched for this on 1 January 2027 with alphaXiv, Consensus (40 results) and one web search. We found papers on groups of machines and papers on asking an expert, but none that lets the group choose or answer the questions.
 
 The paper therefore has to be a fair comparison that is useful whichever rule wins. The rules of that test are in the [log](../log.md).
 
