@@ -1,8 +1,9 @@
 """Ask a person whether a machine is healthy, and let its detector learn from the answer.
 
 Hitachi's way asks about the strangest sounds and a few random ones. Ours also looks at the sister
-machines: they help to choose the question, and they answer some of them. The rules are in
-docs/log.md (step 9).
+machines: they help to choose the question, and they answer some of them. In a joined system the
+careful peer check raises the alarm, and the person only confirms which machine is broken. The
+rules are in docs/log.md (step 9).
 """
 
 from typing import NamedTuple
@@ -10,15 +11,19 @@ from typing import NamedTuple
 import numpy as np
 from scipy.spatial.distance import cdist
 
-from machinesense.alarms import sisters, smooth
+from machinesense.alarms import careful_peer_check, sisters, smooth
 
 
 class System(NamedTuple):
-    choose: str = ""  # which sounds to ask about: "random", "strangest", "sisters", or none
+    choose: str = ""  # which sounds to ask about: "random", "fixed chance", "strangest", "sisters", or none
     sisters_answer: bool = False
     per_day: float = 0  # questions a day for the whole group
     step: float = 0.01  # how fast the asking limit moves
     close: bool = False  # a learned sound counts as far as its closest neighbour, not like a typical one
+    joined: bool = False  # the careful peer check raises the alarm, and the detector learns nothing
+    answers: int = 1  # how often in a row a person must say "broken"
+    healthy_counts: bool = False  # after "healthy", only a sound clearly stranger than that one gives an alarm
+    stays_sister: bool = False  # a machine confirmed as broken is still compared with the others
 
 
 class Limits(NamedTuple):
@@ -86,12 +91,13 @@ def play_days(learners, broken, system, limits, luck, wrong=0.0):
 
     `broken[machine, hour]` is what a person would hear, and `luck` holds three random numbers from
     0 to 1 for each hour and machine. A share of `wrong` answers is turned around. Returns the scores
-    for the alarm, infinite from the hour in which the person said "broken", and the number of questions.
+    for the alarm, infinite once a machine is confirmed as broken, and the number of questions.
     """
     untouched = np.array([learner.start(system.close) for learner in learners])
     steady = smooth(untouched)
     others, steady_others = sisters(untouched), sisters(steady)
     scores, known, questions = np.empty_like(untouched), set(), 0
+    said_broken, approved = [0] * len(learners), np.full_like(untouched, np.nan)
     share = system.per_day / (24 * len(learners))
     budget = Budget(share, limits.asking.get(system.choose, 0), system.step)
     for hour, (order, chance, mistake) in enumerate(luck):
@@ -101,12 +107,18 @@ def play_days(learners, broken, system, limits, luck, wrong=0.0):
             if m in known:
                 budget.count(False)
                 continue
-            if system.sisters_answer and room_changed and steady[m, hour] - steady_others[m, hour] <= limits.gap:
-                learners[m].learn(hour)
+            if said_broken[m]:  # ask again, whatever the budget says
+                asked = True
+                budget.count(True)
+            elif system.sisters_answer and room_changed and steady[m, hour] - steady_others[m, hour] <= limits.gap:
+                if not system.joined:
+                    learners[m].learn(hour)
                 budget.count(False)
                 continue
-            if system.choose == "random":
+            elif system.choose == "fixed chance":
                 asked = chance[m] < share
+            elif system.choose == "random":
+                asked = budget.ask(order[m], chance[m])  # the order of the hour has nothing to do with the sound
             elif system.choose:
                 strange = scores[m, hour]
                 if system.choose == "sisters":
@@ -117,11 +129,21 @@ def play_days(learners, broken, system, limits, luck, wrong=0.0):
             if not asked:
                 continue
             questions += 1
-            if broken[m, hour] != (mistake[m] < wrong):
+            says_broken = broken[m, hour] != (mistake[m] < wrong)
+            said_broken[m] = said_broken[m] + 1 if says_broken else 0
+            if said_broken[m] == system.answers:
                 known.add(m)
                 scores[m, hour] = np.inf
-                untouched[m, hour + 1 :] = steady[m, hour + 1 :] = np.nan  # no longer a sister to compare with
-                others, steady_others = sisters(untouched), sisters(steady)
-            else:
-                learners[m].learn(hour)
-    return scores, questions
+                if not system.stays_sister:
+                    untouched[m, hour + 1 :] = steady[m, hour + 1 :] = np.nan
+                    others, steady_others = sisters(untouched), sisters(steady)
+            elif not says_broken:
+                approved[m, hour:] = steady[m, hour]
+                if not system.joined:
+                    learners[m].learn(hour)
+    if system.joined:
+        alarm = careful_peer_check(steady, limits.sisters, limits.gap, use_sisters=True)
+        if system.healthy_counts:
+            alarm = np.fmin(alarm, steady - approved)  # without an answer yet, the alarm stays as it is
+        return np.where(np.isinf(scores), np.inf, alarm), questions
+    return smooth(scores), questions

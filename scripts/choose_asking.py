@@ -3,7 +3,9 @@
 Run from the repo folder: python -m scripts.choose_asking
 It compares four versions of Hitachi's way and of ours on the first half of the clips, and takes
 one of each in the way written in docs/log.md (step 9). Add `rehearse` to run all systems once on
-the second half, in the way the paper's test will judge them.
+the second half, in the way the paper's test will judge them. `join` and `join rehearse` do the same
+for the systems in which the careful peer check raises the alarm, and `repair` and `repair rehearse`
+for their repaired versions.
 """
 
 import csv
@@ -28,6 +30,9 @@ MAIN_QUESTIONS = 2  # a day, for a group of three machines
 NOTICED = 0.5  # the worker calls a machine broken when its fault has grown this far
 VERSIONS = [(step, close) for close in (False, True) for step in (0.01, 0.05)]
 ASKING = [*MEASURES, "faults_confirmed_in_noise", "questions_a_day"]
+JOINED, REPAIRED = "joined, ours", "repaired, ours"
+REPAIRS = [(healthy_counts, stays_sister) for healthy_counts in (False, True) for stays_sister in (False, True)]
+MISTAKES = {"wrong": 0.1}  # a worker who is wrong 1 time in 10
 WRONG, STILL, FOUND = "false_alarms_noise", "faults_still_alarming", "faults_found_in_noise"
 
 
@@ -100,13 +105,13 @@ def measure(kind, half, systems, noticed=NOTICED, wrong=0.0):
     limits = Limits(
         np.quantile([alarms.sisters(x)[:, START:] for x in smoothed], 0.99),
         np.quantile([alarms.subtract(x)[:, START:] for x in smoothed], 0.90),
-        {"strangest": np.exp(np.quantile(untouched, 0.9)), "sisters": np.exp(np.quantile(compared, 0.9))},
+        {"random": 0.9, "strangest": np.exp(np.quantile(untouched, 0.9)), "sisters": np.exp(np.quantile(compared, 0.9))},
     )
     healthy, calm = np.zeros((3, HOURS), dtype=bool), {name: [] for name in systems}
     for run in range(QUIET_RUNS):
         three = [x for m, x in enumerate(learners(first, "limit_days", run, detectors)) if m != run % 4]
         for name, system in systems.items():
-            calm[name].append(alarms.smooth(play_days(three, healthy, system, limits, luck[run])[0])[:, START:])
+            calm[name].append(play_days(three, healthy, system, limits, luck[run])[0][:, START:])
     alarm = {name: np.quantile(x, 1 - MAIN[1] / 100) for name, x in calm.items()}
 
     grown = np.clip((np.arange(HOURS) - START) / (FULL - START), 0, 1) >= noticed
@@ -124,7 +129,7 @@ def measure(kind, half, systems, noticed=NOTICED, wrong=0.0):
                 broken[failing[run][:sick]] = grown
                 for name, system in systems.items():
                     result, questions[name][run, s, g] = play_days(three, broken, system, limits, luck[run], wrong)
-                    scores[name][g][situation].append(alarms.smooth(result))
+                    scores[name][g][situation].append(result)
     found = {}
     for name in systems:
         judged = []
@@ -164,11 +169,38 @@ def all_systems(chosen, questions=(1, 2, 4)):
     (step, close), (our_step, _) = chosen["Hitachi's way"], chosen["ours"]
     systems = {("nobody is asked", 0): System(), ("ours, only answering", 0): System("", True, close=close)}
     for q in questions:
-        systems["random", q] = System("random", False, q, close=close)
+        systems["random", q] = System("fixed chance", False, q, close=close)
         systems["Hitachi's way", q] = System("strangest", False, q, step, close)
         systems["ours", q] = System("sisters", True, q, our_step, close)
         systems["ours, only choosing", q] = System("sisters", False, q, our_step, close)
     return systems
+
+
+def joined_systems(chosen, answers, questions=(1, 2, 4)):
+    """Random with a fair budget, and the systems in which the careful peer check raises the alarm."""
+    (step, close), (our_step, _) = chosen["Hitachi's way"], chosen["ours"]
+    systems = {}
+    for q in questions:
+        systems["random", q] = System("random", False, q, close=close)
+        ways = {"random": systems["random", q], "Hitachi's": System("strangest", False, q, step), "ours": System("sisters", True, q, our_step)}
+        systems |= {(f"joined, {who}", q): way._replace(joined=True, answers=answers) for who, way in ways.items()}
+    return systems
+
+
+def repaired_systems(chosen, answers, repair, questions=(1, 2, 4)):
+    """The joined systems with one of the REPAIRS."""
+    return {
+        (name.replace("joined", "repaired"), q): system._replace(healthy_counts=repair[0], stays_sister=repair[1])
+        for (name, q), system in joined_systems(chosen, answers, questions).items()
+        if system.joined
+    }
+
+
+def pick_repair(results):
+    """Choose the version as written in docs/log.md. The first one is the joined system as it is."""
+    mean = {repair: {m: r[m].mean() for m in (WRONG, STILL, FOUND)} for repair, r in results.items()}
+    allowed = [repair for repair in REPAIRS if mean[repair][STILL] >= mean[REPAIRS[0]][STILL] - 5]
+    return max(allowed, key=lambda repair: mean[repair][FOUND] - mean[repair][WRONG])
 
 
 def better(results, one, other, sick):
@@ -178,9 +210,9 @@ def better(results, one, other, sick):
     return (wrong_high < 0 and found >= -5) or (found_low > 0 and wrong <= 5)
 
 
-def success(results, sick):
+def success(results, sick, name="ours"):
     """Check the four conditions of docs/log.md (step 9, asking a person). {condition: passed}"""
-    ours, theirs, half = ("ours", MAIN_QUESTIONS), ("Hitachi's way", MAIN_QUESTIONS), ("ours", MAIN_QUESTIONS / 2)
+    ours, theirs, half = (name, MAIN_QUESTIONS), ("Hitachi's way", MAIN_QUESTIONS), (name, MAIN_QUESTIONS / 2)
     mean = {name: {m: x.mean() for m, x in r.items()} for name, r in results.items()}
     passed = {}
     for other in (theirs, ("random", MAIN_QUESTIONS)):
@@ -194,6 +226,13 @@ def success(results, sick):
     passed["3. slow faults within 5 points of Hitachi's way"] = mean[ours][STILL] >= mean[theirs][STILL] - 5
     passed["4. better than the careful peer check"] = better(results, ours, (rules.OURS, 0), sick)
     return {condition: bool(ok) for condition, ok in passed.items()}
+
+
+def survives_mistakes(results, sick, name=JOINED):
+    """Condition 5: with a worker who is sometimes wrong, still better, and not much louder in a quiet room."""
+    ours, careful = (name, MAIN_QUESTIONS), (rules.OURS, 0)
+    louder = (results[ours]["false_alarms_quiet"] - results[careful]["false_alarms_quiet"]).mean()
+    return bool(louder <= 5 and better(results, ours, careful, sick))
 
 
 def row(r):
@@ -211,22 +250,36 @@ def main():
                  for (way, v), r in results.items()])  # fmt: skip
 
 
-def rehearse():
+def chosen_settings():
     with open(RESULTS / "tables/asking_choice.csv", encoding="utf-8") as f:
-        chosen = {r["system"]: (float(r["limit_moves_by"]), "closest" in r["learned_sound_counts"]) for r in csv.DictReader(f) if r["chosen"]}
+        return {r["system"]: (float(r["limit_moves_by"]), "closest" in r["learned_sound_counts"]) for r in csv.DictReader(f) if r["chosen"]}
+
+
+def careful_peer_check(half):
+    """The results of the chosen careful peer check, which asks nobody."""
     with open(RESULTS / "tables/paper_rules_choice.csv", encoding="utf-8") as f:
         peer = next((r["rule"], r["version"]) for r in csv.DictReader(f) if r["rule"] == rules.OURS and r["chosen"] == "yes")
+    nobody = {FOUND.replace("found", "confirmed"): np.zeros(1), "questions_a_day": np.zeros(1)}
+    return rules.compare(half, 3, [peer])[peer] | nobody
+
+
+def who_fails(half):
+    """The machine that fails in each run, numbered over all kinds."""
+    return np.concatenate([4 * i + play(kind, half, MAIN[0], True)["failing"][:, 0] for i, kind in enumerate(MACHINE_TYPES)])
+
+
+def rehearse():
+    chosen = chosen_settings()
     save_days("final")
     results = compare("final", all_systems(chosen))
-    nobody = {FOUND.replace("found", "confirmed"): np.zeros(1), "questions_a_day": np.zeros(1)}
-    results[rules.OURS, 0] = rules.compare("final", 3, [peer])[peer] | nobody
+    results[rules.OURS, 0] = careful_peer_check("final")
     rows = [["notices halfway", *name, *row(r)] for name, r in results.items()]
     asked = {name: s for name, s in all_systems(chosen, [MAIN_QUESTIONS]).items() if name[0] in ("random", "Hitachi's way", "ours")}
     for worker, habits in {"notices early": {"noticed": 0.25}, "notices late": {"noticed": 0.75}, "1 in 10 wrong": {"wrong": 0.1}}.items():
         rows += [[worker, *name, *row(r)] for name, r in compare("final", asked, **habits).items()]
     write_table("asking_rehearsal.csv", ["worker", "system", "questions_allowed", *ASKING], rows)
 
-    sick = np.concatenate([4 * i + play(kind, "final", MAIN[0], True)["failing"][:, 0] for i, kind in enumerate(MACHINE_TYPES)])
+    sick = who_fails("final")
     ours = ("ours", MAIN_QUESTIONS)
     for other in results:
         for m in (WRONG, STILL, FOUND):
@@ -236,5 +289,96 @@ def rehearse():
         print("PASSED" if ok else "FAILED", condition)
 
 
+def join():
+    """Choose how many answers the joined systems need, with a worker who is wrong 1 time in 10."""
+    versions = {answers: joined_systems(chosen_settings(), answers, [MAIN_QUESTIONS])[JOINED, MAIN_QUESTIONS] for answers in (1, 2)}
+    results = {worker: compare("develop", versions, **habits) for worker, habits in {"1 in 10 wrong": MISTAKES, "always right": {}}.items()}
+    worth = {answers: (r[FOUND] - r[WRONG]).mean() for answers, r in results["1 in 10 wrong"].items()}
+    chosen = 2 if worth[2] > worth[1] else 1
+    rows = [[worker, JOINED, answers, "yes" if answers == chosen else "", *row(r)] for worker, rs in results.items() for answers, r in rs.items()]
+    rows.append(["nobody is asked", rules.OURS, "", "", *row(careful_peer_check("develop"))])
+    write_table("joined_choice.csv", ["worker", "system", "answers", "chosen", *ASKING], rows)
+
+
+def chosen_answers():
+    with open(RESULTS / "tables/joined_choice.csv", encoding="utf-8") as f:
+        return next(int(r["answers"]) for r in csv.DictReader(f) if r["chosen"])
+
+
+def repair():
+    """Choose the repair of the joined systems, with a worker who is wrong 1 time in 10."""
+    versions = {r: repaired_systems(chosen_settings(), chosen_answers(), r, [MAIN_QUESTIONS])[REPAIRED, MAIN_QUESTIONS] for r in REPAIRS}
+    results = {worker: compare("develop", versions, **habits) for worker, habits in {"1 in 10 wrong": MISTAKES, "always right": {}}.items()}
+    chosen = pick_repair(results["1 in 10 wrong"])
+    yes = {True: "yes", False: "no"}
+    write_table("repaired_choice.csv", ["worker", "healthy_counts", "broken_one_stays_a_sister", "chosen", *ASKING],
+                [[worker, yes[r[0]], yes[r[1]], "yes" if r == chosen else "", *row(x)] for worker, rs in results.items() for r, x in rs.items()])  # fmt: skip
+
+
+def rehearse_repaired():
+    with open(RESULTS / "tables/repaired_choice.csv", encoding="utf-8") as f:
+        chosen_repair = next((r["healthy_counts"] == "yes", r["broken_one_stays_a_sister"] == "yes") for r in csv.DictReader(f) if r["chosen"])
+    settings, answers, sick, main_test = chosen_settings(), chosen_answers(), who_fails("final"), MAIN_QUESTIONS
+    systems = {("Hitachi's way", main_test): all_systems(settings)["Hitachi's way", main_test]}
+    joined = joined_systems(settings, answers, [main_test])
+    systems |= {name: joined[name] for name in (("random", main_test), (JOINED, main_test))} | repaired_systems(settings, answers, chosen_repair)
+    main_systems = {name: s for name, s in systems.items() if name[1] == main_test}
+    results = {"notices halfway": compare("final", systems)}
+    for worker, habits in {"notices early": {"noticed": 0.25}, "notices late": {"noticed": 0.75}, "1 in 10 wrong": MISTAKES}.items():
+        results[worker] = compare("final", main_systems, **habits)
+    careful = careful_peer_check("final")
+    for found in results.values():
+        found[rules.OURS, 0] = careful
+    write_table("repaired_rehearsal.csv", ["worker", "system", "questions_allowed", *ASKING],
+                [[worker, *name, *row(r)] for worker, found in results.items() for name, r in found.items()])  # fmt: skip
+
+    ours, before = (REPAIRED, main_test), (JOINED, main_test)
+    for worker in ("notices halfway", "1 in 10 wrong"):
+        for other in [*main_systems, (rules.OURS, 0)]:
+            for m in (WRONG, STILL, FOUND):
+                if other != ours:
+                    print(f"{worker}, {ours} minus {other}, {m}: {{:.1f}} ({{:.1f}} to {{:.1f}})".format(*rules.difference(results[worker], ours, other, m, sick)))
+    passed = success(results["notices halfway"], sick, REPAIRED)
+    passed["5. still better with a worker who is wrong 1 time in 10"] = survives_mistakes(results["1 in 10 wrong"], sick, REPAIRED)
+    for worker in ("notices halfway", "1 in 10 wrong"):
+        passed[f"6. better than before the repair, worker: {worker}"] = better(results[worker], ours, before, sick)
+    for condition, ok in passed.items():
+        print("PASSED" if ok else "FAILED", condition)
+    for other in ("repaired, random", "repaired, Hitachi's"):
+        print("ours chooses better than", other, better(results["notices halfway"], ours, (other, main_test), sick))
+
+
+def rehearse_joined():
+    answers = chosen_answers()
+    chosen, sick, main_test = chosen_settings(), who_fails("final"), MAIN_QUESTIONS
+    before = {name: s for name, s in all_systems(chosen).items() if name[0] == "Hitachi's way" or name in (("ours", main_test), ("random", main_test))}
+    before["random, fixed chance", main_test] = before.pop(("random", main_test))
+    systems = before | joined_systems(chosen, answers)
+    results = {"notices halfway": compare("final", systems)}
+    main_systems = {name: s for name, s in systems.items() if name[1] == main_test}
+    for worker, habits in {"notices early": {"noticed": 0.25}, "notices late": {"noticed": 0.75}, "1 in 10 wrong": {"wrong": 0.1}}.items():
+        results[worker] = compare("final", main_systems, **habits)
+    careful = careful_peer_check("final")
+    for found in results.values():
+        found[rules.OURS, 0] = careful
+    write_table("joined_rehearsal.csv", ["worker", "system", "questions_allowed", *ASKING],
+                [[worker, *name, *row(r)] for worker, found in results.items() for name, r in found.items()])  # fmt: skip
+
+    ours = (JOINED, main_test)
+    for worker in ("notices halfway", "1 in 10 wrong"):
+        for other in [*main_systems, (rules.OURS, 0)]:
+            for m in (WRONG, STILL, FOUND):
+                if other != ours:
+                    print(f"{worker}, {ours} minus {other}, {m}: {{:.1f}} ({{:.1f}} to {{:.1f}})".format(*rules.difference(results[worker], ours, other, m, sick)))
+    passed = success(results["notices halfway"], sick, JOINED)
+    passed["5. still better with a worker who is wrong 1 time in 10"] = survives_mistakes(results["1 in 10 wrong"], sick)
+    for condition, ok in passed.items():
+        print("PASSED" if ok else "FAILED", condition)
+    for other in ("joined, random", "joined, Hitachi's"):
+        print("ours chooses better than", other, better(results["notices halfway"], ours, (other, main_test), sick))
+
+
 if __name__ == "__main__":
-    rehearse() if "rehearse" in sys.argv else main()
+    steps = {"": main, "rehearse": rehearse, "join": join, "join rehearse": rehearse_joined}
+    steps |= {"repair": repair, "repair rehearse": rehearse_repaired}
+    steps[" ".join(sys.argv[1:])]()

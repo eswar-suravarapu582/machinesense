@@ -1,15 +1,31 @@
 import numpy as np
 import pytest
 
+from machinesense.alarms import careful_peer_check, smooth
 from machinesense.asking import Budget, Learner, Limits, System, play_days
 from machinesense.detectors import NearestNeighbour
 from scripts import choose_paper_rules
-from scripts.choose_asking import VERSIONS, all_systems, pick, success
+from scripts.choose_asking import (
+    REPAIRS,
+    VERSIONS,
+    all_systems,
+    joined_systems,
+    pick,
+    pick_repair,
+    repaired_systems,
+    success,
+    survives_mistakes,
+)
 
 HOURS = 60
-LIMITS = Limits(1.0, 0.5, {"strangest": np.e, "sisters": np.e})
-SYSTEMS = [system for system in all_systems({"Hitachi's way": (0.01, False), "ours": (0.05, False)}, [6]).values()]
+LIMITS = Limits(1.0, 0.5, {"random": 0.9, "strangest": np.e, "sisters": np.e})
+CHOSEN = {"Hitachi's way": (0.01, False), "ours": (0.05, False)}
+SYSTEMS = list(all_systems(CHOSEN, [6]).values())
 SYSTEMS += [system._replace(close=True) for system in SYSTEMS]
+JOINED = [s for answers in (1, 2) for s in joined_systems(CHOSEN, answers, [6]).values() if s.joined]
+SYSTEMS += [joined_systems(CHOSEN, 1, [6])["random", 6], *JOINED]
+REPAIRED = [s for repair in REPAIRS[1:] for s in repaired_systems(CHOSEN, 2, repair, [6]).values()]
+SYSTEMS += REPAIRED
 
 
 def group(louder=0.0, fault=0.0, seed=0):
@@ -41,7 +57,7 @@ def test_without_questions_and_answers_nothing_changes():
     machines = group(louder=5, fault=9)
     scores, questions = play_days(machines, broken(40, None), System(), LIMITS, luck())
     assert questions == 0
-    assert np.array_equal(scores, [m.start(False) for m in machines])
+    assert np.array_equal(scores, smooth(np.array([m.start(False) for m in machines])))
 
 
 def test_an_untouched_learner_scores_like_the_detector():
@@ -142,17 +158,103 @@ def test_a_machine_known_to_be_broken_stays_in_alarm_and_is_never_learned():
 def test_the_sisters_answer_for_a_louder_room_but_not_for_one_strange_machine():
     answering = System("", True)
     louder = group(louder=8)
-    before = np.array([m.start(False)[30:] for m in louder]).mean(1)
+    before = smooth(np.array([m.start(False) for m in louder]))[:, 30:].mean(1)
     after = play_days(louder, broken(), answering, LIMITS, luck())[0][:, 30:].mean(1)
     assert after[0] == before[0]  # the noise reaches this one more than its sisters
     assert (before[1:] > 1).all() and (after[1:] < 0.5).all()
     alone = group(fault=12)
-    untouched = alone[0].start(False)
-    assert np.allclose(play_days(alone, broken(), answering, LIMITS, luck())[0][0, 40:], untouched[40:])
+    untouched = smooth(alone[0].start(False)[None])[0]
+    assert np.allclose(play_days(alone, broken(), answering, LIMITS, luck())[0][0, 45:], untouched[45:])
 
 
-def made_up(wrong, still, found, questions=2.0):
-    return {"false_alarms_noise": wrong, "faults_still_alarming": still, "faults_found_in_noise": found, "questions_a_day": questions}
+def careful(machines):
+    return careful_peer_check(smooth(np.array([m.start(False) for m in machines])), LIMITS.sisters, LIMITS.gap, use_sisters=True)
+
+
+@pytest.mark.parametrize("system", JOINED)
+def test_a_joined_system_is_the_careful_peer_check_until_a_fault_is_confirmed(system):
+    machines = group(louder=5, fault=9)
+    for learner in machines:
+        learner.learn = None  # nobody may teach the detector
+    scores, questions = play_days(machines, broken(), system, LIMITS, luck())
+    assert questions and np.array_equal(scores, careful(machines))  # a worker who is right never adds an alarm
+    assert np.array_equal(play_days(machines, broken(30, None), system._replace(choose=""), LIMITS, luck())[0], careful(machines))
+    scores = play_days(machines, broken(30, None), system, LIMITS, luck())[0]
+    confirmed = np.isinf(scores[0]).argmax()
+    assert confirmed >= 30 and np.array_equal(scores[:, :confirmed], careful(machines)[:, :confirmed])
+
+
+def test_the_first_repair_is_the_joined_system_as_it_is():
+    joined, repaired = joined_systems(CHOSEN, 2), repaired_systems(CHOSEN, 2, REPAIRS[0])
+    assert [joined["joined, " + name.split(", ")[1], q] for name, q in repaired] == list(repaired.values()) and len(repaired) == 9
+
+
+def test_healthy_calms_the_alarm_until_the_sound_gets_clearly_stranger():
+    """Only machine 0 hears the noise, so its sisters can't calm it, but a worker can."""
+    calmed = repaired_systems(CHOSEN, 2, (True, False), [6])["repaired, ours", 6]
+    machines = group()
+    machines[0].to_normal[20:] += 9  # louder from hour 20 on, and it stays like that
+    machines[0].to_normal[45:] += 40  # much louder from hour 45 on
+    before = play_days(machines, broken(), calmed._replace(healthy_counts=False), LIMITS, luck())[0]
+    after = play_days(machines, broken(), calmed, LIMITS, luck())[0]
+    assert (after <= before).all() and (before[0, 30:45] > 1).all() and (after[0, 35:45] < 1).all()
+    assert (after[0, 45:50] > 1).any()  # a score is the average of five hours, so this takes a moment
+
+
+def test_a_broken_machine_can_stay_a_sister():
+    for stays in (False, True):
+        system = repaired_systems(CHOSEN, 2, (False, stays), [6])["repaired, ours", 6]
+        machines = group(louder=5, fault=12)
+        scores = play_days(machines, broken(30, None), system, LIMITS, luck())[0]
+        confirmed = np.isinf(scores[0]).argmax()
+        assert confirmed >= 30 and np.isinf(scores[0, confirmed:]).all()
+        assert np.array_equal(scores[1:], careful(machines)[1:]) == stays
+
+
+def test_the_repair_is_chosen_as_written_in_the_log():
+    def chosen(*values):
+        return pick_repair({r: {m: np.array([x]) for m, x in made_up(*v).items()} for r, v in zip(REPAIRS, values)})
+
+    assert chosen((8, 90, 70), (8, 90, 77), (4, 90, 72), (4, 90, 71)) == (False, True)
+    assert chosen((8, 90, 70), (8, 84, 77), (4, 90, 72), (4, 90, 71)) == (True, False)  # the second one loses slow faults
+    assert chosen((8, 90, 70), (8, 90, 70), (8, 90, 70), (8, 90, 70)) == (False, False)
+
+
+def test_two_answers_must_follow_each_other():
+    """The worker is wrong in one hour only. One answer is enough for a false alarm there, and two are not."""
+    system = joined_systems(CHOSEN, 2, [72])["joined, random", 72]  # so many questions that every hour has one
+    hours = range(20, 40)
+    for hour in hours:
+        one = play_days(group(), broken(hour, hour + 1), system._replace(answers=1), LIMITS, luck())[0]
+        two, asked = play_days(group(), broken(hour, hour + 1), system, LIMITS, luck())
+        assert not np.isinf(two).any()
+        if np.isinf(one).any():
+            scores, again = play_days(group(), broken(hour, hour + 2), system, LIMITS, luck())
+            assert np.isinf(scores[0]).argmax() == hour + 1 and np.isinf(one[0]).argmax() == hour
+            break
+    else:
+        raise AssertionError("no question was ever asked in these hours")
+
+
+def test_random_asks_as_often_as_the_others_and_about_every_machine():
+    systems, asked = joined_systems(CHOSEN, 1, [6]), {}
+    for name, system in systems.items():
+        asked[name] = np.mean([play_days(group(seed=s), broken(), system, LIMITS, luck(s))[1] for s in range(30)])
+    assert max(asked.values()) < 1.1 * min(asked.values())
+    places = []
+
+    class Watched(np.ndarray):
+        def __getitem__(self, place):
+            places.append(place[0])
+            return np.asarray(self)[place]
+
+    for seed in range(30):
+        play_days(group(fault=9), broken().view(Watched), systems["random", 6], LIMITS, luck(seed))
+    assert np.bincount(places, minlength=3).min() > 0.25 * len(places)
+
+
+def made_up(wrong, still, found, questions=2.0, quiet=1.0):
+    return {"false_alarms_quiet": quiet, "false_alarms_noise": wrong, "faults_still_alarming": still, "faults_found_in_noise": found, "questions_a_day": questions}
 
 
 def test_the_settings_are_chosen_as_written_in_the_log():
@@ -181,3 +283,10 @@ def test_each_condition_can_fail(monkeypatch):
     assert passed(half=(6, 84, 54)) == passed(half=(26, 84, 70)) == passed(half=(6, 78, 70)) == [2]
     assert passed(theirs=(20, 90, 60), half=(6, 90, 70)) == [3]
     assert passed(peer=(5, 84, 80)) == [4]
+
+    def survives(*ours):
+        both = {("joined, ours", 2): made_up(*ours), ("careful peer check", 0): made_up(8, 84, 45)}
+        return survives_mistakes({n: {m: np.array([x]) for m, x in values.items()} for n, values in both.items()}, None)
+
+    assert survives(12, 84, 70, 2, 5)
+    assert not survives(14, 84, 70, 2, 5) and not survives(12, 84, 46, 2, 5) and not survives(12, 84, 70, 2, 6.5)

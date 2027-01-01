@@ -601,7 +601,7 @@ Two things to keep in mind when reading this table:
 | Ours, only answering | 0 | 31.2% | 29.2% | 0% | 85.2% |
 | Careful peer check, nobody is asked | 0 | 8.2% | 46.8% | 0% | 86.2% |
 
-1. **Passed against Hitachi's way, not against random.** Ours gives 25 points fewer false alarms than Hitachi's way (95% range 20 to 29) and finds 55 points more faults (45 to 64). Against random the gaps are as large, but ours asked 14% more questions, and we allowed 5%. Random asks less because it doesn't use the questions that are free once a machine is known to be broken.
+1. **Passed against Hitachi's way, not against random.** Ours gives 25 points fewer false alarms than Hitachi's way (95% range 20 to 29) and finds 55 points more faults (45 to 64). Against random the gaps are as large, but ours asked 14% more questions, and we allowed 5%. About two thirds of that comes from the budget rule. It asks again as soon as its average falls below the budget, so it ends about 9% above it: 2.2 questions a day instead of 2, even in a quiet room. The rest comes from random, which doesn't use the questions that are free once a machine is known to be broken. (Corrected on 2 January 2027. We first gave only the second reason.)
 2. **Passed.** With 1 question a day, ours gives 30.2% false alarms and finds 69.5% of the faults. Hitachi's way with 2 gives 54.6% and finds 18.2%.
 3. **Passed.** 99.2% of the slow faults still alarm at the end, and 97.2% with Hitachi's way.
 4. **Not passed.** Ours finds 26 points more faults than the careful peer check (10 to 44). But it gives 21 points more false alarms in noise (18 to 25), and only 5 were allowed.
@@ -611,7 +611,7 @@ So asking doesn't meet all our conditions in the rehearsal. What we learned:
 - **The sisters are good at answering, not at choosing.** When they only choose the question, the result is about the same as Hitachi's way. The gain comes from the sounds they let the detector learn without a question.
 - **The sisters and the worker need each other.** Alone, the sisters' answers find 29% of the faults, and a worker's 2 answers a day about 20%. Together it is 73%: the sisters calm most of the healthy machines, and the worker confirms the broken one.
 - **Most of the gap to Hitachi's way is about healthy machines.** With their way the worker confirms 82% of the faults, and with ours 90%. But "found" also means that no healthy machine is in alarm, and with their way the noise keeps them in alarm. Their paper tested one machine at a time with its sounds in mixed order, not days in which a whole room gets louder.
-- **Learning single sounds isn't enough in a noisy room.** The sisters answer for healthy machines in about 83% of the noisy hours, and still 30% false alarms are left. Taking the sisters' level away, as the careful peer check does, works better.
+- **Learning single sounds isn't enough in a noisy room.** When no machine is broken, the sisters answer in about 70% of the noisy hours, and still 30% false alarms are left. (Corrected on 2 January 2027. We first wrote 83%, which is for days with a broken machine in the room.) Taking the sisters' level away, as the careful peer check does, works better.
 - **The sisters are often wrong about a broken machine.** In a noisy room a broken machine is often no stranger than its sisters. From hour 70 on, the rule would learn its sound as normal in 14% of the hours for valves and up to 61% for pumps. For pumps the worker confirms 75% of the faults with ours and 85% with Hitachi's way.
 - **More questions hardly help ours.** With 1, 2 and 4 a day it finds 69.5%, 73.0% and 76.5%.
 - **A wrong answer is expensive.** If 1 answer in 10 is wrong, false alarms in a quiet room rise from 1% to between 22 and 26% with every way of asking, because a healthy machine called broken stays in alarm until the end. In a factory someone should look twice before a machine counts as broken.
@@ -622,3 +622,158 @@ The gain over Hitachi's way is there for all 16 machines, from 21 to 80 points m
 **To decide before the final test:** how random gets as many questions as the others, and if the worker and the sisters' answers should be combined with the careful peer check instead of a fixed limit. Any change will be written here first, with the note that we made it after seeing these results.
 
 **How we checked it.** We wrote Hitachi's way and ours a second time in simple separate code. It gave the same numbers for the choice and for the rehearsal. Without questions, the system gives exactly the results of the fixed limit in the rehearsal of the alarm rules. Running the whole choice twice gave the same table.
+
+### Joining the alarm and the worker
+
+**Written on 2 January 2027 at 01:55, before any of this ran, but after we saw the rehearsal above.** Ours failed two conditions there. It asked more questions than random, and it gave 21 points more false alarms in noise than the careful peer check. The careful peer check has the opposite problem. On the first half of the clips it finds the broken machine in 50% of the runs. In another 48% every machine is silent, so a worker could still find the fault. Only in 3% is a healthy machine in alarm.
+
+So we join them: the careful peer check raises the alarm, and the worker confirms which machine is broken.
+
+**How it works.** The careful peer check and its settings stay as chosen. The sisters help to choose the question as before. If the room changed and a machine is no stranger than its sisters, the worker isn't asked about it. After "broken" the alarm stays on, and the machine no longer counts as a sister. After "healthy" nothing changes. The detector learns no new sounds, because it could learn a fault that way.
+
+| System | What raises the alarm | Who chooses the question |
+|---|---|---|
+| Careful peer check | Careful peer check | Nobody is asked |
+| Hitachi's way | Fixed limit, the detector learns | Hitachi's way |
+| Random | Fixed limit, the detector learns | Chance, now with the budget rule of the others |
+| Joined, random | Careful peer check | Chance, same budget rule |
+| Joined, Hitachi's | Careful peer check | Hitachi's way |
+| **Joined, ours** | Careful peer check | The sisters help |
+
+The three joined systems differ only in who chooses. Ours and random from the first rehearsal stay in the table under their old names, and the old random is now called "random, fixed chance".
+
+**Random with a fair budget.** It uses the same algorithm 2, with a random number from 0 to 1 in place of the strangeness. Its limit starts at 0.9 and moves by 1%.
+
+**One setting to choose: one or two answers.** With two answers, the worker is asked again in the next hour, whatever the budget says. Only a second "broken" counts, and a "healthy" cancels the first answer. Both questions are paid from the budget. We take the version of "joined, ours" with the highest share of faults found in noise minus false alarms in noise, as before. This time the worker is wrong 1 time in 10, because with a perfect worker a second answer can't help. If both are equal we take one answer. All joined systems then use the same version. Everything else stays as it was.
+
+**When the joined system counts as a success.** Conditions 1 to 4 stay as they are, now for "joined, ours" and the fair random. There is one more:
+
+5. With 2 questions a day and a worker who is wrong 1 time in 10, it is still better than the careful peer check, in the sense of condition 1. It also gives at most 5 points more false alarms in a quiet room.
+
+Condition 4 has become easy. While nothing is broken and the worker is always right, the joined system gives exactly the same alarms as the careful peer check. That is why we need condition 5.
+
+**Who chooses best?** We also compare "joined, ours" with the other two joined systems, in the sense of condition 1. If it isn't better by more than chance, the paper will say that the sisters help the alarm and not the choice of the question. We expect that result, because choosing helped little in the first rehearsal, and a gap has to be about 15 points before we can call it more than chance.
+
+**When we stop.** This is the last change before the final test. If the joined system fails, we don't build a third one. We have seen both halves of the old clips by now, so this rehearsal can't prove anything. In the final test "joined, ours" takes the place of ours in the second question, and ours from the first rehearsal is reported next to it.
+
+**What we chose, written on 2 January 2027 at 02:03, before the rehearsal.** `python -m scripts.choose_asking join` makes the [table](../results/tables/joined_choice.csv). First half of the old clips, groups of three, 200 runs, 2 questions a day:
+
+| | Worker | False alarms in a quiet room | False alarms in noise | Faults found during noise | Slow faults still alarming |
+|---|---|---|---|---|---|
+| Joined, ours, one answer | Wrong 1 in 10 | 25.3% | 29.9% | 42.8% | 99.2% |
+| **Joined, ours, two answers** | Wrong 1 in 10 | 3.0% | 9.5% | 75.8% | 95.5% |
+| Joined, ours, one answer | Always right | 0.9% | 7.9% | 82.5% | 99.2% |
+| Joined, ours, two answers | Always right | 0.9% | 7.9% | 82.5% | 99.2% |
+| Careful peer check | Nobody is asked | 0.9% | 7.9% | 49.5% | 84.0% |
+
+We take two answers. With a worker who makes mistakes they are far better, and with a perfect one they cost nothing here.
+
+**What we expect from the rehearsal.** All five conditions should pass. We don't expect a clear winner between the three ways of choosing. While checking these numbers with separate code we also saw the other two joined systems on this half, with a worker who is always right: random found 78.2% of the faults, Hitachi's way 81.2% and ours 82.5%.
+
+**The rehearsal, run once on 2 January 2027.** Second half of the old clips, groups of three, 200 runs, 2 questions a day and two answers in the joined systems ([table](../results/tables/joined_rehearsal.csv) with 1 and 4 questions and the other workers):
+
+| | Questions asked a day | False alarms in noise | Faults found during noise | Fault confirmed by the worker | Slow faults still alarming |
+|---|---|---|---|---|---|
+| Careful peer check, nobody is asked | 0 | 8.2% | 46.8% | 0% | 86.2% |
+| Random | 2.18 | 55.0% | 19.0% | 81.8% | 96.5% |
+| Hitachi's way | 2.19 | 54.6% | 18.2% | 82.0% | 97.2% |
+| Ours from the first rehearsal | 2.18 | 29.6% | 73.0% | 89.8% | 99.2% |
+| Joined, random | 2.21 | 8.2% | 78.5% | 81.8% | 97.0% |
+| Joined, Hitachi's | 2.21 | 8.2% | 78.0% | 82.0% | 98.0% |
+| **Joined, ours** | 2.20 | 8.2% | 77.8% | 89.2% | 99.2% |
+
+1. **Passed.** It gives 46 points fewer false alarms than Hitachi's way (95% range 39 to 54) and finds 60 points more faults (48 to 70). Against random it is about the same. It asked 1% more questions than either.
+2. **Passed.** With 1 question a day it gives 8.2% false alarms, finds 74.2% of the faults, and 95.0% of the slow faults still alarm.
+3. **Passed.** 99.2% of the slow faults still alarm at the end, and 97.2% with Hitachi's way.
+4. **Passed.** It finds 31 points more faults than the careful peer check (16 to 45), with the same false alarms.
+5. **Passed.** With a worker who is wrong 1 time in 10 it finds 69.2% of the faults, 22 points more than the careful peer check (10 to 36). It gives 2.8 points more false alarms in noise and 3.1 more in a quiet room, 4.1% against 1.0%.
+
+**Who chooses best? It makes no clear difference.** With the same alarm, ours finds 0.8 points fewer faults than random (from 7.4 fewer to 5.8 more) and 0.2 points fewer than Hitachi's way (8.6 fewer to 7.2 more). So the gain comes from the alarm and from having a worker at all, and the paper has to say that.
+
+What else we learned:
+
+- **Two answers repair most of the damage of a wrong one.** With one answer in ten wrong, a quiet room has 22 to 26% false alarms in the systems with one answer, and about 3 to 4% in the joined ones.
+- **The sisters do help the worker to confirm more faults,** 89% against 82%, and about 10 hours earlier (the middle run is confirmed at hour 80, not 90). We didn't plan this comparison, so it is only a hint.
+- **But that gain is lost again, because the group is small.** After a machine is confirmed it no longer counts as a sister, and each of the other two has only one sister left. Then a healthy machine is in alarm at the end of 11.5% of the runs. Without a worker it is 2.8%.
+- **Three of the 16 machines do worse than with the careful peer check alone,** all of them valves, by 7 to 23 points. One stays the same and the other twelve gain 16 to 73 points.
+- For pumps our way confirms fewer faults than random, 74% against 87%. Broken pumps often sound no stranger than their sisters in a noisy room, and then our way doesn't ask.
+
+**A change we don't make.** If a confirmed machine stayed a sister, "joined, ours" would find 86.5% in this rehearsal. We saw that only afterwards and on these clips, and we had written that the joined system is the last change. So the system goes into the final test as it is, and the paper can name this as a next step.
+
+**What this doesn't show.** We know these machines, and we built the joined system after seeing where the first one failed on the same clips. The worker is simulated, and their mistakes are independent of each other. A real worker who misjudges a sound may do it twice. Only the test on the 12 new machines counts.
+
+**How we checked it.** After the change the code still makes the two tables of the first rehearsal and its choice, number for number. Without a fault and with a worker who is right, the joined systems give exactly the false alarms of the careful peer check. A second version in simple separate code gave the same numbers for the choice and for the main rehearsal, also with the worker who is wrong 1 time in 10. Running the choice twice gave the same table.
+
+### One repair after all
+
+**Written on 2 January 2027 at 02:43, before any of this ran.** Above we wrote that the joined system was the last change before the final test. We changed our mind, because it still has two weaknesses that look repairable. This doesn't make the final test unfair: the 12 new machines are still closed. But it does make the rehearsal weaker. We have already seen its results, so its numbers will look better than they should.
+
+**What is still wrong.** We looked at the false alarms of the joined system on the first half of the clips, where noise starts and nothing is broken:
+
+- They don't stop after a while. The share is 9% in the first five hours of noise and 8% two days later.
+- Many come from a few cases. In 7% of the cases, a case being one machine in one run, the machine is in alarm for more than 30% of the time. These cases give 43% of all false alarms.
+- In 82% of these hours the machine is clearly stranger than its sisters, so they can't calm it. Maybe it hears the noise louder. We didn't check that.
+
+The worker can. But after the answer "healthy" our system changes nothing, and the alarm goes on. The second weakness is the one from the last rehearsal: when a machine is confirmed as broken, the other two lose a sister.
+
+**The repair has two parts, and each can be on or off:**
+
+- **"Healthy" counts.** The machine's averaged score in that hour becomes its approved level. From then on it is in alarm only if its score is also above the approved level by more than the alarm limit. The newest "healthy" replaces the one before. A fault that keeps growing still rises above the approved level. This can only remove alarms, and it does nothing to the detector.
+- **A broken machine stays a sister.** The other two are still compared with it. We saw after the last rehearsal that this would have helped there, so that half of the clips can't judge it fairly.
+
+**The choice.** That makes four versions, and one of them is the joined system as it is. We take the one with the highest share of faults found in noise minus false alarms in noise, on the first half of the clips, with a worker who is wrong 1 time in 10. A version only counts if its slow faults are at most 5 points below the joined system as it is. All three ways of choosing the question then use the same version. We call them "repaired".
+
+**When the repair counts as a success.** The five conditions stay, now for "repaired, ours", and there is one more:
+
+6. With 2 questions a day, it is better than the joined system before the repair, in the sense of condition 1. This must hold with a worker who is always right, and also with one who is wrong 1 time in 10.
+
+If it fails, the final test uses the joined system without the repair. If it passes, the final test uses the repaired one and reports the other next to it. Whatever comes out, we change nothing more after this.
+
+**What we can't repair.** No setting gives zero false alarms and finds every fault. The alarm limit itself allows alarms in 1% of the quiet hours, and the worker only has time for two questions a day.
+
+**What we chose, written on 2 January 2027 at 02:50, before the rehearsal.** `python -m scripts.choose_asking repair` makes the [table](../results/tables/repaired_choice.csv). First half of the old clips, groups of three, 200 runs, 2 questions a day, and a worker who is wrong 1 time in 10:
+
+| "Healthy" counts | A broken machine stays a sister | False alarms in noise | Faults found during noise | Slow faults still alarming |
+|---|---|---|---|---|
+| No | No (the joined system as it is) | 9.5% | 75.8% | 95.5% |
+| **No** | **Yes** | 9.2% | 83.0% | 95.5% |
+| Yes | No | 4.7% | 80.0% | 87.5% |
+| Yes | Yes | 4.7% | 80.2% | 87.5% |
+
+**Letting "healthy" count would halve the false alarms, and we still don't take it.** With a worker who is always right they fall from 7.9% to 2.9%. But the slow faults pay for it: 8 points fewer still alarm, and we allow 5. In a quiet room the worker says "healthy" while a fault is still small, or by mistake, and then the alarm gets used to that level. It also takes 31 hours to notice a slow fault, and not 23.
+
+So the rule leaves only the second part: a broken machine stays a sister. It has a price too. When two machines break in a quiet room, 89.5% of them still alarm at the end, and before it was 99.1%. A broken sister makes the other one look less strange.
+
+**What we expect from the rehearsal.** We know most of it already. After the last rehearsal we saw that this change would find about 86% of the faults there. The false alarms in noise will stay at about 8%, because this part does nothing while no machine is broken.
+
+**The rehearsal, run once on 2 January 2027.** Second half of the old clips, groups of three, 200 runs, 2 questions a day ([table](../results/tables/repaired_rehearsal.csv) with 1 and 4 questions and the other workers):
+
+| | Questions asked a day | False alarms in noise | Faults found during noise | Fault confirmed by the worker | Slow faults still alarming |
+|---|---|---|---|---|---|
+| Careful peer check, nobody is asked | 0 | 8.2% | 46.8% | 0% | 86.2% |
+| Random | 2.18 | 55.0% | 19.0% | 81.8% | 96.5% |
+| Hitachi's way | 2.19 | 54.6% | 18.2% | 82.0% | 97.2% |
+| Joined, ours, before the repair | 2.20 | 8.2% | 77.8% | 89.2% | 99.2% |
+| Repaired, random | 2.21 | 8.2% | 84.2% | 81.8% | 97.0% |
+| Repaired, Hitachi's | 2.21 | 8.2% | 85.5% | 82.0% | 98.0% |
+| **Repaired, ours** | 2.10 | 8.2% | 86.5% | 89.2% | 99.2% |
+
+1. **Passed.** It gives 46 points fewer false alarms than Hitachi's way (95% range 39 to 54) and finds 68 points more faults (58 to 78). Against random it is about the same. It asks fewer questions than both.
+2. **Passed.** With 1 question a day it gives 8.2% false alarms, finds 81.5% of the faults, and 95.0% of the slow faults still alarm.
+3. **Passed.** 99.2% of the slow faults still alarm at the end, and 97.2% with Hitachi's way.
+4. **Passed.** It finds 40 points more faults than the careful peer check (26 to 53), with the same false alarms.
+5. **Passed.** With a worker who is wrong 1 time in 10 it finds 77.0% of the faults, 30 points more than the careful peer check (18 to 43). It gives 2.5 points more false alarms in noise and 3.2 more in a quiet room.
+6. **Passed.** It finds 9 points more faults than before the repair (5 to 14), and 8 points more when the worker is wrong 1 time in 10 (4 to 12). We had already seen this result on these clips, so it proves little. The practice half says the same, 83.0% against 75.8%.
+
+**So the final test uses "repaired, ours", and reports "joined, ours" next to it.**
+
+What we learned:
+
+- **The repair finds more faults. It does not reduce the false alarms in noise.** They stay at 8.2%. The only change we found that reduces them costs too many slow faults.
+- **A healthy machine is blamed less often.** At the end of 2.8% of the runs with a fault and noise, a healthy machine is in alarm. Before the repair it was 11.5%.
+- **No machine does worse than with the careful peer check alone.** Before the repair three valves did. Now three machines stay the same and the other 13 gain 4 to 86 points.
+- **Two faults at the same time are the price.** When two of the three machines break in a quiet room, 88.5% of them still alarm at the end, and before the repair it was 99.0%. With a worker who notices late it falls from 95.0% to 73.5%, and with 1 question a day from 90.1% to 67.1%. Without a worker it is 49.6%.
+- **It still makes no clear difference who chooses the question.** Ours finds 2 points more faults than random (from 5 fewer to 10 more) and 1 point more than Hitachi's way (9 fewer to 9 more). With 4 questions a day both find more than ours, 93.8% and 94.8% against 90.2%.
+- In 10.8% of the runs the broken machine is silent at the end, and nothing else is in alarm. For pumps it is 23%.
+
+**How we checked it.** The systems that are in this table and in the one before still give the same numbers after the change. Both earlier choices and the first rehearsal also come out the same. A second version in simple separate code gave the same numbers for all four versions of the repair on the first half, and for the chosen one in the rehearsal. Running the choice twice gave the same table.

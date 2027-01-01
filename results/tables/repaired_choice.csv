@@ -1,0 +1,9 @@
+worker,healthy_counts,broken_one_stays_a_sister,chosen,false_alarms_quiet,false_alarms_noise,faults_noticed,hours_to_notice,faults_still_alarming,faults_found_in_noise,both_failing_still_alarming,faults_confirmed_in_noise,questions_a_day
+1 in 10 wrong,no,no,,3.0,9.5,100.0,23.0,95.5,75.8,94.1,87.50,2.25
+1 in 10 wrong,no,yes,yes,3.0,9.2,100.0,23.0,95.5,83.0,82.5,87.75,2.15
+1 in 10 wrong,yes,no,,3.0,4.7,96.0,31.0,87.5,80.0,86.5,87.50,2.25
+1 in 10 wrong,yes,yes,,3.0,4.7,96.0,31.0,87.5,80.2,78.4,87.75,2.15
+always right,no,no,,0.9,7.9,100.0,23.0,99.2,82.5,99.1,92.25,2.20
+always right,no,yes,yes,0.9,7.9,100.0,23.0,99.2,90.8,89.5,92.25,2.10
+always right,yes,no,,1.0,2.9,99.2,31.8,97.5,92.5,98.2,92.25,2.20
+always right,yes,yes,,1.0,2.9,99.2,31.8,97.5,90.8,90.0,92.25,2.10
