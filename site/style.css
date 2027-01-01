@@ -55,7 +55,7 @@ p { max-width: 62ch; text-wrap: pretty; }
 main, .bar, .floor { position: relative; }
 .stage { min-width: 0; }
 .flat #plate { display: none; }
-.stage canvas { display: block; width: min(80%, 34rem); margin: auto; border-radius: 4%; }
+.flat .stage canvas { display: block; width: min(80%, 34rem); margin: auto; border-radius: 4%; }
 .flat .stage { display: grid; align-items: center; }
 .flat .floor { margin-top: 4rem; }
 
@@ -151,7 +151,9 @@ button:active { transform: scale(0.97); }
 .band { position: absolute; pointer-events: none; }
 .picture .band { inset-inline: 0; border-block: 3px solid var(--alarm); }
 .band span { position: absolute; right: 0.5rem; bottom: calc(100% + 0.5rem); padding: 0.05rem 0.8rem; border-radius: 9rem; background: var(--alarm-ink); color: #fff; font-size: 0.9rem; font-weight: 700; white-space: nowrap; }
-.playhead { position: absolute; inset-block: 0; width: 3px; margin-left: -1px; background: var(--sand); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35); }
+/* As wide as the picture, so that app.js can move it in percent without a new layout */
+.playhead { position: absolute; inset: 0; will-change: transform; }
+.playhead::before { content: ""; position: absolute; inset-block: 0; width: 3px; margin-left: -1px; background: var(--sand); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35); }
 
 .reading { display: grid; gap: 0.7rem; padding-top: 1.5rem; }
 #score { font: 800 1.35rem/1.3 var(--sign); }
@@ -311,18 +313,23 @@ footer a { white-space: nowrap; }
   .heard, .how { display: block; }
   .heard > .stage { display: none; }
   .heard .notes { padding-block: 3rem; }
+  /* plate.js puts the plate into the stage, so the browser scrolls it together with the text */
+  #plate { position: absolute; height: 116%; } /* room for the shadow */
+  .hero > .stage { position: relative; }
   /* The plate stays at the top, and the steps scroll away under it */
-  #plate { z-index: 2; }
   .how .stage { z-index: 1; height: 47svh; margin: 4rem calc(-1 * var(--edge)) 0; background: var(--room); box-shadow: 0 0.7rem 0.7rem var(--room); }
   .how .notes { padding-top: 1.5rem; }
   .steps > li { min-height: 53svh; }
-  .floor { z-index: 3; margin-top: 115svh; }
+  .floor { margin-top: 4rem; }
 }
 @media screen and (max-width: 34rem) {
   #rows { grid-template-columns: minmax(0, 1fr); }
   .kind { padding-left: var(--edge); }
   .controls { column-gap: 0.7rem; }
   .controls button { min-width: 0; padding-inline: 1.15rem; }
+  /* Its own line from the start, so the plate doesn't jump when the script fills it in */
+  .ask .clock { flex-basis: 100%; }
+  .clock:empty::before { content: "\200b"; }
   .choice legend { float: none; margin-bottom: 0.4rem; }
   .choice span { padding-inline: 0.85rem; }
   .tones li::after { content: none; }

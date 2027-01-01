@@ -189,6 +189,7 @@ function patternOf(machine) {
 
 /** Show what the page is talking about: the result, or one of the steps under "How it decides". */
 function showPlate() {
+  if (!plate && !flat.length) return; // bringPlate comes back here when there is something to draw on
   const step = steps.findLast((s) => s.querySelector("p").getBoundingClientRect().top < 0.7 * innerHeight)?.dataset.plate ?? "now";
   const what = [step, state.machine, state.clip, state.clip === "upload" && current()?.strangeness].join();
   if (what === shown) return;
@@ -360,7 +361,7 @@ const loudnessNow = () => (player.paused ? 0 : (levels[Math.floor(player.current
 
 /** Wrap the samples as a WAV file, which every browser can play. */
 function wav(audio) {
-  const view = new DataView(new ArrayBuffer(44 + 2 * audio.length));
+  const view = new DataView(new ArrayBuffer(44));
   const text = (at, letters) => [...letters].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
   text(0, "RIFF");
   view.setUint32(4, 36 + 2 * audio.length, true);
@@ -374,8 +375,9 @@ function wav(audio) {
   view.setUint16(34, 16, true);
   text(36, "data");
   view.setUint32(40, 2 * audio.length, true);
-  audio.forEach((x, i) => view.setInt16(44 + 2 * i, clamp(x, -1, 1) * 32767, true));
-  return new Blob([view], { type: "audio/wav" });
+  const samples = new Int16Array(audio.length);
+  for (let i = 0; i < audio.length; i++) samples[i] = clamp(audio[i], -1, 1) * 32767;
+  return new Blob([view, samples], { type: "audio/wav" });
 }
 
 function prepare() {
@@ -394,10 +396,15 @@ function stop() {
 const length = () => state.result.audio.length / RATE;
 const now = () => (playing ? clamp(player.currentTime, 0, length()) : 0);
 
+let timeShown = "";
 function showTime() {
   if (!state.result) return;
   const seconds = t("seconds", now().toFixed(1), length().toFixed(0));
-  $("playhead").style.left = percent(now() / length());
+  $("playhead").style.transform = `translateX(${percent(now() / length())})`;
+  if (!player.paused) requestAnimationFrame(showTime);
+  const what = [seconds, player.paused, state.language].join();
+  if (what === timeShown) return; // the text changes ten times a second, not in every frame
+  timeShown = what;
   for (const clock of clocks) clock.textContent = seconds;
   for (const button of plays) {
     button.textContent = t(player.paused ? "play" : "pause");
@@ -407,7 +414,6 @@ function showTime() {
   $("seek").setAttribute("aria-valuemax", length().toFixed(1));
   $("seek").setAttribute("aria-valuenow", now().toFixed(1));
   $("seek").setAttribute("aria-valuetext", seconds);
-  if (!player.paused) requestAnimationFrame(showTime);
 }
 
 function seekTo(seconds) {

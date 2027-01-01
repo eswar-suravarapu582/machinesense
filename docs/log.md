@@ -361,3 +361,22 @@ A quick look at the `tune` clips said this would help more than a better model. 
 **The kill test again, and this time a clip came twice.** After the clock fix we ran it once more. All 1,920 clips and all 982 alarm hours are right, and the longest pause was 1.7 seconds. In step 6 no kill hit the moment between saving a clip and telling Kafka. This time one did: the clip came again, and the worker saw that it had it already. Without waiting between the hours it did 198 clips a second, the fastest of four runs.
 
 **Docker looked frozen, but it was asking a question.** The live version didn't start from a new folder. Docker Desktop wants a Yes before it shares files from a folder it doesn't know, and that window was hidden behind the others. The README mentions it now.
+
+## After step 7: the website was slow on a phone
+
+On a phone the page lagged behind the finger. We measured the old and the new page in Chrome with the size of a phone and without a graphics card, which makes drawing very slow. Other programs were using the laptop's graphics cards, so measurements with them changed from run to run.
+
+| Frames per second | Before | After |
+|---|---:|---:|
+| Scrolling the first half of the page | 8.5 | 127 |
+| Scrolling the second half | 8.8 | 139 |
+| The sand dancing to a recording | 4.4 | 32 |
+
+Most of the time went into drawing the plate, and much of that drawing was unnecessary:
+
+- The plate lay behind the whole page, and every bit of scrolling drew the full screen again. On a phone it now sits in the page like a picture, so the browser scrolls it and nothing is drawn. The plate no longer grows to fill the screen before the results there. A laptop still shows that.
+- After a slow frame, the sand made up for the lost time with up to six steps at once, which made the next frame slow too. Now it makes at most two.
+- If a visitor scrolled to the results while the sand was moving, the hidden plate was drawn again and again without an end. Now the drawing stops when nobody can see it.
+- A device that still can't keep up gets fewer grains and a lower resolution.
+
+These are numbers from a simulated phone. We still have to try it on a real one.

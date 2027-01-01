@@ -5,6 +5,11 @@ import { SIZE } from "./pattern.js";
 const DISTANCE = 5.2; // from the eye to the plate, whose sides are 2 long
 const STEP = 1 / 60;
 const LAYERS = 9; // of the plate's edge
+// Pixels per CSS pixel, the share of the grains, and the frames per second below which the next step
+// is used. Phones that save battery draw 30, so the last step is only for those that can't even do that
+const QUALITY = [[2, 1, 40], [1.5, 0.7, 28], [1, 0.45, 0]];
+// Where the page is one column (the same condition as in style.css), the plate scrolls with the text
+const COLUMN = "screen and (max-width: 34rem), screen and (max-aspect-ratio: 1)";
 
 const COMMON = `#version 300 es
 precision highp float;
@@ -193,11 +198,14 @@ const mix = (a, b, x) => a + (b - a) * x;
 const channels = (css) => css.match(/[\d.]+/g).slice(0, 3).map((x) => x / 255);
 
 /** Draw the plate on `canvas`. It moves between the page's `.stage` boxes as the visitor scrolls,
- *  and fills the screen before `floor` arrives. Returns nothing if the browser can't draw it. */
+ *  and fills the screen before `floor` arrives. On a phone it sits in the stage instead, so scrolling
+ *  moves it without drawing anything. Returns nothing if the browser can't draw it. */
 export async function startPlate(canvas, stages, floor) {
-  const gl = canvas.getContext("webgl2", { antialias: true, powerPreference: "low-power" });
+  const gl = canvas.getContext("webgl2", { antialias: false, powerPreference: "low-power" });
   if (!gl) return null;
   const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const column = matchMedia(COLUMN);
+  const home = canvas.parentNode;
   const count = innerWidth < 700 ? 42_000 : 90_000;
 
   const programs = [compile(gl, MOVE, NOTHING, ["newPlace", "newSpeed"]), compile(gl, GRAIN, GRAIN_COLOUR), compile(gl, SLAB, SLAB_COLOUR)];
@@ -221,12 +229,19 @@ export async function startPlate(canvas, stages, floor) {
     }
     return { buffer, layout };
   });
-  const square = gl.createVertexArray();
-  gl.bindVertexArray(square);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0);
-  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const shape = (corners) => {
+    const layout = gl.createVertexArray();
+    gl.bindVertexArray(layout);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(corners.flat()), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    return { layout, points: corners.length };
+  };
+  // A little larger than the plate, so the smooth edge has room
+  const square = shape([[-1.01, -1.01], [1.01, -1.01], [-1.01, 1.01], [1.01, 1.01]]);
+  // The top hides the middle of the layers below, so only their rim is drawn
+  const rim = shape([[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]].flatMap(([x, y]) => [[1.01 * x, 1.01 * y], [0.8 * x, 0.8 * y]]));
   gl.bindBuffer(gl.ARRAY_BUFFER, null);
 
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
@@ -236,7 +251,7 @@ export async function startPlate(canvas, stages, floor) {
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
   const styles = getComputedStyle(canvas);
-  const paint = { steel: channels(styles.getPropertyValue("--steel-rgb")), sand: channels(styles.getPropertyValue("--sand-rgb")), alarm: channels(styles.getPropertyValue("--alarm-rgb")) };
+  const paint = { steel: channels(styles.getPropertyValue("--steel-rgb")), sand: channels(styles.getPropertyValue("--sand-rgb")), alarm: channels(styles.getPropertyValue("--alarm-rgb")), room: channels(getComputedStyle(document.body).backgroundColor) };
 
   let shake = 1; // how hard the plate is moving
   let level = () => 0; // how loud the recording is now
@@ -250,10 +265,28 @@ export async function startPlate(canvas, stages, floor) {
   const weights = stages.map(() => 0);
   let dive = 0;
   let pose;
+  let onScreen = true;
+  let stale = true; // the picture on the screen is out of date
+  let quality = 0;
+  let late = 0; // how many more frames were late than in time
 
+  /** Put the canvas into the stage on the screen, or behind the whole page if that has two columns. */
+  function settle(shown) {
+    const place = column.matches ? stages[shown.indexOf(Math.max(...shown))] : home;
+    onScreen = !column.matches || shown.some((x) => x > 0);
+    if (!onScreen || canvas.parentNode === place) return;
+    place.prepend(canvas);
+    stale = true;
+  }
+
+  /** Work out where the plate belongs. Returns whether it moved. */
   function aim(seconds) {
+    const boxes = stages.map((stage) => stage.getBoundingClientRect());
+    const shown = boxes.map((box) => (box.width ? clamp((Math.min(box.bottom, innerHeight) - Math.max(box.top, 0)) / Math.min(box.height, innerHeight)) : 0));
+    settle(shown);
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
+    const corner = canvas.getBoundingClientRect();
     const follow = seconds ? 1 - Math.exp(-9 * seconds) : 1;
     let moved = 0;
     const towards = (from, to) => {
@@ -261,11 +294,7 @@ export async function startPlate(canvas, stages, floor) {
       moved = Math.max(moved, Math.abs(next - from));
       return next;
     };
-    const boxes = stages.map((stage) => stage.getBoundingClientRect());
-    boxes.forEach((box, i) => {
-      const shown = (Math.min(box.bottom, height) - Math.max(box.top, 0)) / Math.min(box.height, height);
-      weights[i] = towards(weights[i], box.width ? clamp(shown) ** 2 : 0);
-    });
+    stages.forEach((stage, i) => (weights[i] = column.matches ? Number(stage === canvas.parentNode) : towards(weights[i], shown[i] ** 2)));
     const total = weights.reduce((a, b) => a + b);
     // With no stage on screen, the plate stays with the nearest one
     const nearest = boxes.reduce((best, box, i) => (box.width && Math.abs(box.top) < Math.abs(boxes[best].top) ? i : best), 0);
@@ -274,16 +303,17 @@ export async function startPlate(canvas, stages, floor) {
       const share = total > 0.001 ? weights[i] / total : Number(i === nearest);
       const { size, tilt, spin } = stages[i].dataset;
       const side = size * Math.min(box.width / 1.35, box.height / 0.95); // turned, it is wider than its side
-      goal.x += share * (box.left + box.width / 2);
-      goal.y += share * (box.top + box.height / 2 - 0.08 * side * Math.sin((tilt * Math.PI) / 180)); // the near corner looks larger
+      goal.x += share * (box.left - corner.left + box.width / 2);
+      goal.y += share * (box.top - corner.top + box.height / 2 - 0.08 * side * Math.sin((tilt * Math.PI) / 180)); // the near corner looks larger
       goal.size += share * side;
       goal.tilt += share * tilt;
       goal.spin += share * spin;
     });
-    dive = towards(dive, clamp((1.88 * height - floor.getBoundingClientRect().top) / (0.7 * height)));
+    dive = column.matches ? 0 : towards(dive, clamp((1.88 * height - floor.getBoundingClientRect().top) / (0.7 * height)));
     for (const i of [0, 1]) lean[i] = towards(lean[i], wanted[i]);
     const into = ease(dive);
     const radians = Math.PI / 180;
+    const last = pose;
     pose = {
       x: mix(goal.x, width / 2, into),
       y: mix(goal.y, height / 2, into),
@@ -291,7 +321,7 @@ export async function startPlate(canvas, stages, floor) {
       tilt: (goal.tilt + 5 * lean[1]) * (1 - into) * radians,
       spin: (goal.spin + 7 * lean[0]) * (1 - into) * radians,
     };
-    return moved > 0;
+    return moved > 0 || !last || ["x", "y", "size"].some((key) => Math.abs(pose[key] - last[key]) > 0.01);
   }
 
   function use({ program, places }) {
@@ -303,6 +333,8 @@ export async function startPlate(canvas, stages, floor) {
     return places;
   }
 
+  const grains = () => Math.round(count * QUALITY[quality][1]);
+
   function moveSand(loud) {
     const places = use(move);
     gl.uniform1f(places.shake, Math.max(shake, loud ? 0.2 + 0.6 * loud : 0));
@@ -313,7 +345,7 @@ export async function startPlate(canvas, stages, floor) {
     gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, copies[1].buffer);
     gl.enable(gl.RASTERIZER_DISCARD);
     gl.beginTransformFeedback(gl.POINTS);
-    gl.drawArrays(gl.POINTS, 0, count);
+    gl.drawArrays(gl.POINTS, 0, grains());
     gl.endTransformFeedback();
     gl.disable(gl.RASTERIZER_DISCARD);
     gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, null);
@@ -323,7 +355,7 @@ export async function startPlate(canvas, stages, floor) {
   }
 
   function draw(loud) {
-    const scale = Math.min(devicePixelRatio, 2);
+    const scale = Math.min(devicePixelRatio, QUALITY[quality][0]);
     const width = Math.round(canvas.clientWidth * scale);
     const height = Math.round(canvas.clientHeight * scale);
     if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height });
@@ -332,17 +364,20 @@ export async function startPlate(canvas, stages, floor) {
     const amount = 1 - ease(clamp(1.6 * dive - 0.6));
 
     let places = use(slab);
-    gl.bindVertexArray(square);
     gl.uniform3f(places.steel, ...paint.steel);
-    gl.uniform3f(places.room, ...channels(getComputedStyle(document.body).backgroundColor));
+    gl.uniform3f(places.room, ...paint.room);
     gl.uniform1f(places.ripple, 1.6 * Math.max(0.5 * shake, loud) * Math.sin(turnNumber * 1.9));
     gl.uniform1f(places.amount, amount);
-    const slice = (depth, larger) => {
+    const slice = ({ layout, points }, depth, larger) => {
+      gl.bindVertexArray(layout);
       gl.uniform2f(places.layer, depth, larger);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, points);
     };
-    if (dive < 1) slice(0.42, 0.22);
-    for (let i = LAYERS; i >= 0; i--) if (i === 0 || dive < 1) slice((0.07 * i) / LAYERS, 0);
+    if (dive < 1) {
+      slice(square, 0.42, 0.22);
+      for (let i = LAYERS; i > 0; i--) slice(rim, (0.07 * i) / LAYERS, 0);
+    }
+    slice(square, 0, 0);
 
     if (amount > 0) {
       places = use(grain);
@@ -353,7 +388,7 @@ export async function startPlate(canvas, stages, floor) {
       gl.uniform1f(places.amount, amount);
       for (const shadow of [0.4, 0]) {
         gl.uniform1f(places.shadow, shadow);
-        gl.drawArrays(gl.POINTS, 0, count);
+        gl.drawArrays(gl.POINTS, 0, grains());
       }
     }
   }
@@ -364,10 +399,24 @@ export async function startPlate(canvas, stages, floor) {
     before = time;
     const loud = still.matches ? 0 : level();
     const moving = aim(still.matches ? 0 : seconds);
-    const active = shake > 0 || loud > 0 || finger[2] > 0;
-    if (still.matches) while (shake > 0) moveSand(0); // no dancing: go straight to the finished crest
-    for (left += seconds; left >= STEP; left -= STEP) if (dive < 1) moveSand(loud);
-    draw(loud);
+    const visible = onScreen && dive < 1;
+    const active = visible && (shake > 0 || loud > 0 || finger[2] > 0);
+    if (still.matches) {
+      while (shake > 0) moveSand(0); // no dancing: go straight to the finished crest
+      stale ||= active;
+    }
+    // At most two steps, because a slow device would only fall further behind
+    for (left = Math.min(left + seconds, 2.5 * STEP); left >= STEP; left -= STEP) {
+      if (!visible) continue;
+      moveSand(loud);
+      stale = true;
+    }
+    if (onScreen && (moving || stale)) {
+      draw(loud);
+      stale = false;
+      late = Math.max(late + (seconds * QUALITY[quality][2] > 1 ? 1 : -1), 0);
+      if (late > 20) [quality, late] = [quality + 1, 0];
+    }
     quiet = active || moving ? 0 : quiet + seconds;
     running = quiet < 0.8; // the last grains land
     if (running) requestAnimationFrame(frame);
@@ -386,7 +435,8 @@ export async function startPlate(canvas, stages, floor) {
     const [cosTilt, sinTilt] = [Math.cos(pose.tilt), Math.sin(pose.tilt)];
     const [cosSpin, sinSpin] = [Math.cos(pose.spin), Math.sin(pose.spin)];
     const focal = (pose.size / 2) * DISTANCE;
-    const [x, y] = [(clientX - pose.x) / focal, (clientY - pose.y) / focal];
+    const corner = canvas.getBoundingClientRect();
+    const [x, y] = [(clientX - corner.left - pose.x) / focal, (clientY - corner.top - pose.y) / focal];
     const far = (DISTANCE * cosTilt) / (y * sinTilt + cosTilt);
     const across = x * far;
     const down = y * far * cosTilt + (DISTANCE - far) * sinTilt;
@@ -394,15 +444,15 @@ export async function startPlate(canvas, stages, floor) {
     return point.every((p) => Math.abs(p) < 1) ? point : null;
   }
   addEventListener("pointermove", (event) => {
-    if (still.matches) return;
-    if (event.pointerType === "mouse") {
-      wanted[0] = event.clientX / innerWidth - 0.5;
-      wanted[1] = event.clientY / innerHeight - 0.5;
-    }
+    if (still.matches || event.pointerType !== "mouse") return;
+    wanted[0] = event.clientX / innerWidth - 0.5;
+    wanted[1] = event.clientY / innerHeight - 0.5;
     touch(event, 0.55);
     wake();
   }, { passive: true });
-  addEventListener("pointerdown", (event) => touch(event, 1.6), { passive: true });
+  addEventListener("pointerdown", (event) => event.pointerType === "mouse" && touch(event, 1.6), { passive: true });
+  // A finger that scrolls never sends this, so only a tap pushes the sand
+  addEventListener("pointerup", (event) => event.pointerType !== "mouse" && touch(event, 1.6), { passive: true });
   function touch(event, strength) {
     if (still.matches || event.target.closest("a, button, input, label, [role=slider]")) return;
     const point = under(event);
@@ -412,8 +462,12 @@ export async function startPlate(canvas, stages, floor) {
     wake();
   }
   addEventListener("scroll", wake, { passive: true });
-  addEventListener("resize", wake);
-  new ResizeObserver(wake).observe(document.body);
+  const redraw = () => {
+    stale = true;
+    wake();
+  };
+  addEventListener("resize", redraw);
+  new ResizeObserver(redraw).observe(document.body);
 
   return {
     wake,
