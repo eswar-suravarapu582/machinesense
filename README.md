@@ -36,7 +36,7 @@ Detectors like this give false alarms when the surroundings change. If a noisy c
 
 My idea is to check the sister machines before adapting. If the other pumps changed at the same time, the cause is probably the room, and the limit can move. If only one pump changed, the limit stays where it is and the alarm goes off.
 
-Comparing a machine with others like it isn't new. It has been done with motors, buses and district heating. A paper from December 2026 also lets the group decide when to learn a new normal, but for computer users and with simulated data. I haven't found one that does it with machine sound ([notes](docs/papers/sister-machines.md)).
+Comparing a machine with others like it isn't new. It has been done with motors, buses, gas turbines and district heating. A paper from December 2026 also lets the group decide when to learn a new normal, but for computer users and with simulated data. I haven't found one that lets the group decide this for machine sound ([notes](docs/papers/sister-machines.md)).
 
 I tested this against a fixed limit, one that always adapts, one that adapts after a delay, and two simpler ways to use the sister machines. The dataset has no real timeline, so the noise and the slow faults are simulated.
 
@@ -243,6 +243,8 @@ The recordings are the pumps, valves, slide rails and fans from the [DCASE 2020 
 
 `splits_manifest.json` lists every clip with its group and SHA-256 hash, and a test checks that no recording is in two groups. The clip counts are in [`results/tables/clip_counts.csv`](results/tables/clip_counts.csv).
 
+For the paper there are 12 more machines of the same four kinds ([training clips](https://zenodo.org/records/3727685), [test clips](https://zenodo.org/records/3841772)), and the factory noise published with [DCASE 2025](https://zenodo.org/records/15097779). `python -m scripts.prepare_paper_data` downloads them (about 3.5 GB) into their own folders. No result on this page uses them: they are kept for one final test, and its rules are in the [log](docs/log.md).
+
 ## Plan
 
 - [x] Download, check and split the recordings
@@ -292,7 +294,7 @@ python -m scripts.draw_figures
 | Folder | Contents |
 |---|---|
 | `machinesense/` | The Python package |
-| `scripts/` | `prepare_data`, `prepare_beats`, `evaluate`, `benchmark`, `run_experiment`, `draw_figures`, `check_minutes`, `build_demo`, `build_site`, `build_alarms`, `build_fonts`, `build_replay` and `check_pipeline` |
+| `scripts/` | `prepare_data`, `prepare_paper_data`, `prepare_beats`, `evaluate`, `benchmark`, `run_experiment`, `draw_figures`, `check_minutes`, `build_demo`, `build_site`, `build_alarms`, `build_fonts`, `build_replay` and `check_pipeline` |
 | `demo/` | Sample clips, fingerprints and alarm limits for the web demo |
 | `site/` | The website, with the detector and the alarm rules rewritten in JavaScript |
 | `tests/` | Automatic checks |

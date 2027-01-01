@@ -425,3 +425,32 @@ The first three are the conditions of step 5, unchanged. If one fails, we say so
 **What we promise.** The test runs once. If we find a bug afterwards, we fix it, run it again and publish both results.
 
 **What this test can't show.** The noise was recorded in real factories, but we mix it in by computer. The slow faults are simulated too, and the three machines were not recorded side by side.
+
+### The new recordings
+
+Downloaded on 1 January 2027, after the rules above were on GitHub (commit 2f1b213). `python -m scripts.prepare_paper_data` does it again.
+
+| | Clips | Checked |
+|---|---|---|
+| 12 new machines, normal clips for training | 10,164 | The MD5 of every zip matches the one on Zenodo |
+| 12 new machines, test clips | 3,893 | Same |
+| Factory noise from the slide rail, for choosing | 100 | We saved a SHA-256, and a second download gave the same one |
+| Factory noise from the fan and the gearbox, for the test | 200 | Same |
+
+All clips of the new machines have the format of the old ones: 10 seconds, one channel, 16 kHz. No clip appears twice, and none is from the old 16 machines. The names of the test clips don't say which are faulty, and we haven't downloaded the list that does.
+
+We also checked that no noise clip for choosing shares a piece of sound with a clip for the test, by comparing every pair at every time shift. We found none, though a shared piece shorter than about half a second could stay hidden. They may still come from the same factories: the [paper on an earlier version of this collection](https://arxiv.org/abs/2205.13879) mentions only three. So the test shows how the rules handle new recordings of noise, maybe not noise from a new factory.
+
+### Gaps we found in the rules
+
+**Written on 1 January 2027, after the download and before we scored any of the new clips.** We read the rules again and looked for gaps. The question, the nine rules and the four conditions stay as they are. These points were missing or unclear:
+
+- **How the new clips are split.** As with the old machines, 60% of the training clips train the detector, 10% set its scale and 30% make the simulated days. The first half of that 30% only sets the alarm limits, and the second half is for the test. The faults come from all the faulty test clips of the same machine.
+- **Where the noise comes from.** In step 5 the noise was the sound of another kind of machine. Now it is factory noise. Each run uses one of four sources: the gearbox clips, or one of the three kinds of noise in the fan clips.
+- **Three machines instead of four.** The old machines come in groups of four, so each has three sisters. The new ones have two. We will choose the settings with groups of three old machines as well.
+- **What decides a condition.** Conditions 1 and 2 and "not worse by more than 5 points" use the averages, as in step 5. Only "by more than chance" uses the range.
+- **How we draw the machines again.** A run belongs to the machine that fails in it. We draw 12 of these machines at random, so one can come up twice, and then draw again from the runs of each. The ranges can still be a little too narrow, because all three machines of a kind take part in each of its runs.
+- **What -5 dB means.** The noise is 5 dB quieter than a typical clip of these machines. The clips already contain some factory noise of their own, so the whole background is louder than that.
+- **What "frozen" means.** All code and settings are on GitHub before we download the list of faulty clips, and we write down that commit here.
+
+**The new ranges are strict.** We tried them on the results of step 5. There the peer check found 11 points fewer faults in noise than subtract. Drawing only the runs again gave a range from 3.5 to 19 fewer. Drawing the machines too gives a range from about 26 fewer to 3 more, so that gap could be chance. The gap of 17 points to vote is still more than chance, from about 3 to 32 fewer. With so few machines, a difference in faults found has to be about 15 points before we can call it more than chance. For false alarms about 1.5 points are enough. If a difference is smaller than that, the condition isn't met, and we'll say that the test couldn't decide.

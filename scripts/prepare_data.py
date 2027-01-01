@@ -26,30 +26,29 @@ def digest(path, method):
         return hashlib.file_digest(f, method).hexdigest()
 
 
-def fetch(machine_type):
-    """Download one zip if needed, check its MD5 and unpack it."""
-    archive = DATA_DIR / f"dev_data_{machine_type}.zip"
+def fetch(url, archive, md5, folder):
+    """Download one zip if needed, check its MD5 and unpack it into the folder."""
     if not archive.exists():
         part = archive.with_suffix(".part")
         done = part.stat().st_size if part.exists() else 0
-        request = urllib.request.Request(URL.format(machine_type), headers={"Range": f"bytes={done}-"})
+        request = urllib.request.Request(url, headers={"Range": f"bytes={done}-"})
         with urllib.request.urlopen(request, timeout=60) as r, open(part, "ab" if r.status == 206 else "wb") as f:
             while chunk := r.read(1 << 20):
                 f.write(chunk)
         if r.length:  # the connection closed early
-            raise SystemExit(f"{machine_type}: download stopped early. Run this again to continue.")
+            raise SystemExit(f"{archive.name}: download stopped early. Run this again to continue.")
         part.replace(archive)
-    if digest(archive, "md5") != MD5[machine_type]:
+    if digest(archive, "md5") != md5:
         raise SystemExit(f"{archive} is damaged. Delete it and run this again.")
     with zipfile.ZipFile(archive) as z:
-        z.extractall(DATA_DIR)
-    print(f"{machine_type}: MD5 correct, unpacked", flush=True)
+        z.extractall(folder)
+    print(f"{archive.name}: MD5 correct, unpacked", flush=True)
 
 
 def main():
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor() as pool:
-        list(pool.map(fetch, MACHINE_TYPES))
+        list(pool.map(lambda t: fetch(URL.format(t), DATA_DIR / f"dev_data_{t}.zip", MD5[t], DATA_DIR), MACHINE_TYPES))
         paths = [p.relative_to(DATA_DIR).as_posix() for t in MACHINE_TYPES for p in DATA_DIR.glob(f"{t}/*/*.wav")]
         groups = split(paths)
         hashes = pool.map(lambda p: digest(DATA_DIR / p, "sha256"), groups)
