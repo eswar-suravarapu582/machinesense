@@ -45,8 +45,8 @@ The paper therefore has to be a fair comparison that is useful whichever rule wi
 
 The experiment also needs two simpler rules that already use the sister machines. Without them, a reviewer will ask why ours is needed:
 
-- **Vote:** alarm only if the machine is unusual compared with its own past and with its sisters. This is close to TRANTOR.
-- **Subtract:** take the sisters' middle score away from the machine's score, and keep the limit fixed. The two wind turbine papers do something similar.
+- Vote: alarm only if the machine is unusual compared with its own past and with its sisters. This is close to TRANTOR.
+- Subtract: take the sisters' middle score away from the machine's score, and keep the limit fixed. The two wind turbine papers do something similar.
 
 If either rule does as well as ours, the paper has to say so.
 
