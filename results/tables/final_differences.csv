@@ -1,0 +1,88 @@
+part,ours_minus,measure,difference,low,high
+alarm rules,fixed,false_alarms_noise,-46.7,-57.7,-34.2
+alarm rules,fixed,faults_still_alarming,-2.0,-7.5,2.0
+alarm rules,fixed,faults_found_in_noise,31.5,12.5,51.0
+alarm rules,always adapts,false_alarms_noise,2.0,-0.6,4.6
+alarm rules,always adapts,faults_still_alarming,82.5,65.6,95.5
+alarm rules,always adapts,faults_found_in_noise,48.5,27.3,70.9
+alarm rules,delayed,false_alarms_noise,-14.4,-19.7,-8.8
+alarm rules,delayed,faults_still_alarming,55.0,33.7,75.0
+alarm rules,delayed,faults_found_in_noise,23.5,12.1,35.9
+alarm rules,vote,false_alarms_noise,-0.8,-2.4,0.9
+alarm rules,vote,faults_still_alarming,5.0,-1.0,15.3
+alarm rules,vote,faults_found_in_noise,-1.5,-8.6,5.7
+alarm rules,subtract,false_alarms_noise,2.9,1.8,4.1
+alarm rules,subtract,faults_still_alarming,11.0,1.5,23.3
+alarm rules,subtract,faults_found_in_noise,4.5,-2.2,12.3
+alarm rules,peer check,false_alarms_noise,3.6,2.3,5.1
+alarm rules,peer check,faults_still_alarming,1.0,0.0,3.1
+alarm rules,peer check,faults_found_in_noise,16.5,6.3,28.7
+alarm rules,careful alone,false_alarms_noise,-7.0,-15.8,0.6
+alarm rules,careful alone,faults_still_alarming,59.0,38.4,77.8
+alarm rules,careful alone,faults_found_in_noise,30.0,13.4,47.3
+alarm rules,"careful alone, remembers 48 hours, trusts below 65%",false_alarms_noise,-6.9,-13.9,-0.7
+alarm rules,"careful alone, remembers 48 hours, trusts below 65%",faults_still_alarming,42.0,19.8,62.9
+alarm rules,"careful alone, remembers 48 hours, trusts below 65%",faults_found_in_noise,14.5,2.8,26.0
+alarm rules,"group gate, trusts below 65%, moves by 0.58",false_alarms_noise,0.0,-4.3,4.2
+alarm rules,"group gate, trusts below 65%, moves by 0.58",faults_still_alarming,37.5,16.8,57.8
+alarm rules,"group gate, trusts below 65%, moves by 0.58",faults_found_in_noise,19.5,10.3,29.0
+alarm rules,group gate,false_alarms_noise,6.0,3.8,7.9
+alarm rules,group gate,faults_still_alarming,54.5,31.4,75.9
+alarm rules,group gate,faults_found_in_noise,39.5,23.0,56.7
+"asking, worker notices halfway",nobody is asked,false_alarms_noise,-46.7,-57.7,-34.2
+"asking, worker notices halfway",nobody is asked,faults_still_alarming,12.0,2.0,26.1
+"asking, worker notices halfway",nobody is asked,faults_found_in_noise,64.5,50.3,76.4
+"asking, worker notices halfway","ours, first version",false_alarms_noise,-6.5,-8.5,-4.5
+"asking, worker notices halfway","ours, first version",faults_still_alarming,-1.0,-3.2,0.0
+"asking, worker notices halfway","ours, first version",faults_found_in_noise,3.0,-3.8,10.4
+"asking, worker notices halfway",Hitachi's way,false_alarms_noise,-35.9,-44.1,-26.6
+"asking, worker notices halfway",Hitachi's way,faults_still_alarming,1.0,-2.1,4.4
+"asking, worker notices halfway",Hitachi's way,faults_found_in_noise,51.5,37.5,64.0
+"asking, worker notices halfway",random,false_alarms_noise,-35.8,-44.0,-26.4
+"asking, worker notices halfway",random,faults_still_alarming,0.0,-4.9,4.5
+"asking, worker notices halfway",random,faults_found_in_noise,51.0,37.6,62.6
+"asking, worker notices halfway","joined, random",false_alarms_noise,0.0,0.0,0.0
+"asking, worker notices halfway","joined, random",faults_still_alarming,0.0,-5.0,4.4
+"asking, worker notices halfway","joined, random",faults_found_in_noise,3.0,-10.2,14.4
+"asking, worker notices halfway","joined, Hitachi's",false_alarms_noise,0.0,0.0,0.0
+"asking, worker notices halfway","joined, Hitachi's",faults_still_alarming,2.5,-0.5,6.5
+"asking, worker notices halfway","joined, Hitachi's",faults_found_in_noise,6.0,-3.7,14.9
+"asking, worker notices halfway","joined, ours",false_alarms_noise,0.0,0.0,0.0
+"asking, worker notices halfway","joined, ours",faults_still_alarming,0.0,0.0,0.0
+"asking, worker notices halfway","joined, ours",faults_found_in_noise,9.0,2.6,18.0
+"asking, worker notices halfway","repaired, random",false_alarms_noise,0.0,0.0,0.0
+"asking, worker notices halfway","repaired, random",faults_still_alarming,0.0,-5.0,4.4
+"asking, worker notices halfway","repaired, random",faults_found_in_noise,-5.5,-17.7,3.8
+"asking, worker notices halfway","repaired, Hitachi's",false_alarms_noise,0.0,0.0,0.0
+"asking, worker notices halfway","repaired, Hitachi's",faults_still_alarming,2.5,-0.5,6.5
+"asking, worker notices halfway","repaired, Hitachi's",faults_found_in_noise,0.0,-9.0,7.6
+"asking, worker notices halfway",careful peer check,false_alarms_noise,0.0,0.0,0.0
+"asking, worker notices halfway",careful peer check,faults_still_alarming,14.0,2.7,28.3
+"asking, worker notices halfway",careful peer check,faults_found_in_noise,33.0,17.2,48.7
+"asking, worker 1 in 10 wrong","ours, first version",false_alarms_noise,-26.9,-30.7,-23.1
+"asking, worker 1 in 10 wrong","ours, first version",faults_still_alarming,-4.0,-9.6,0.5
+"asking, worker 1 in 10 wrong","ours, first version",faults_found_in_noise,35.0,21.8,48.7
+"asking, worker 1 in 10 wrong",Hitachi's way,false_alarms_noise,-46.6,-53.1,-39.9
+"asking, worker 1 in 10 wrong",Hitachi's way,faults_still_alarming,-2.0,-6.7,2.1
+"asking, worker 1 in 10 wrong",Hitachi's way,faults_found_in_noise,57.5,42.2,71.4
+"asking, worker 1 in 10 wrong",random,false_alarms_noise,-46.2,-53.2,-38.7
+"asking, worker 1 in 10 wrong",random,faults_still_alarming,-4.0,-9.3,0.0
+"asking, worker 1 in 10 wrong",random,faults_found_in_noise,58.5,42.9,73.0
+"asking, worker 1 in 10 wrong","joined, random",false_alarms_noise,0.4,-1.5,2.2
+"asking, worker 1 in 10 wrong","joined, random",faults_still_alarming,-0.5,-4.7,3.9
+"asking, worker 1 in 10 wrong","joined, random",faults_found_in_noise,6.5,-8.2,19.3
+"asking, worker 1 in 10 wrong","joined, Hitachi's",false_alarms_noise,-0.2,-2.5,2.0
+"asking, worker 1 in 10 wrong","joined, Hitachi's",faults_still_alarming,0.5,-3.0,5.2
+"asking, worker 1 in 10 wrong","joined, Hitachi's",faults_found_in_noise,2.5,-10.1,13.4
+"asking, worker 1 in 10 wrong","joined, ours",false_alarms_noise,-0.1,-0.3,0.1
+"asking, worker 1 in 10 wrong","joined, ours",faults_still_alarming,0.0,0.0,0.0
+"asking, worker 1 in 10 wrong","joined, ours",faults_found_in_noise,7.0,1.5,15.0
+"asking, worker 1 in 10 wrong","repaired, random",false_alarms_noise,0.4,-1.5,2.2
+"asking, worker 1 in 10 wrong","repaired, random",faults_still_alarming,-0.5,-4.7,3.9
+"asking, worker 1 in 10 wrong","repaired, random",faults_found_in_noise,0.5,-12.9,10.8
+"asking, worker 1 in 10 wrong","repaired, Hitachi's",false_alarms_noise,-0.1,-2.3,2.0
+"asking, worker 1 in 10 wrong","repaired, Hitachi's",faults_still_alarming,0.5,-3.0,5.2
+"asking, worker 1 in 10 wrong","repaired, Hitachi's",faults_found_in_noise,-2.5,-14.4,7.7
+"asking, worker 1 in 10 wrong",careful peer check,false_alarms_noise,2.1,0.8,3.5
+"asking, worker 1 in 10 wrong",careful peer check,faults_still_alarming,11.0,1.1,24.1
+"asking, worker 1 in 10 wrong",careful peer check,faults_found_in_noise,24.0,10.0,38.6

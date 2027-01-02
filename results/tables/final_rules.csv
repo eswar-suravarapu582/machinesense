@@ -1,0 +1,67 @@
+setting,rule,false_alarms_quiet,false_alarms_noise,faults_noticed,hours_to_notice,faults_still_alarming,faults_found_in_noise,both_failing_still_alarming
+main test,fixed,1.7,57.1,97.0,23.0,86.0,17.5,83.8
+main test,always adapts,1.4,8.4,69.0,29.0,1.5,0.5,0.8
+main test,delayed,1.5,24.8,93.0,24.0,29.0,25.5,27.0
+main test,vote,1.7,11.2,95.5,24.0,79.0,50.5,46.0
+main test,subtract,1.8,7.5,96.5,25.0,73.0,44.5,38.0
+main test,peer check,1.7,6.8,96.5,23.0,83.0,32.5,29.8
+main test,careful peer check,1.7,10.4,96.5,23.0,84.0,49.0,47.0
+main test,careful alone,1.0,17.4,30.0,80.0,25.0,19.0,22.5
+main test,"careful alone, remembers 48 hours, trusts below 65%",0.9,17.3,55.0,63.5,42.0,34.5,38.8
+main test,"group gate, trusts below 65%, moves by 0.58",1.2,10.4,79.0,30.0,46.5,29.5,16.0
+main test,group gate,1.1,4.4,62.5,40.0,29.5,9.5,6.5
+noise at 0 dB,fixed,1.7,81.5,98.0,23.0,82.0,4.5,84.5
+noise at 0 dB,always adapts,1.3,12.2,63.0,31.5,0.5,1.0,1.0
+noise at 0 dB,delayed,1.6,35.8,93.5,24.0,26.0,18.5,25.5
+noise at 0 dB,vote,1.6,14.4,96.5,24.0,78.5,35.5,47.0
+noise at 0 dB,subtract,1.7,10.4,96.0,24.0,68.0,33.0,37.8
+noise at 0 dB,peer check,1.7,4.7,97.5,24.0,78.0,25.5,34.0
+noise at 0 dB,careful peer check,1.7,12.3,97.5,24.0,78.5,35.5,48.8
+noise at 0 dB,careful alone,1.0,39.0,26.0,80.0,18.0,16.0,22.0
+noise at 0 dB,"careful alone, remembers 48 hours, trusts below 65%",1.2,40.5,47.5,80.0,36.5,23.5,40.0
+noise at 0 dB,"group gate, trusts below 65%, moves by 0.58",1.0,24.0,68.5,32.0,40.5,17.5,16.2
+noise at 0 dB,group gate,0.9,9.7,53.5,63.0,28.0,10.0,5.8
+noise at -10 dB,fixed,1.8,28.7,96.5,23.0,81.5,54.0,82.0
+noise at -10 dB,always adapts,1.4,4.5,66.0,30.0,0.0,0.5,0.0
+noise at -10 dB,delayed,1.6,12.6,91.0,24.0,27.0,24.0,25.2
+noise at -10 dB,vote,1.7,6.8,96.0,23.5,80.0,58.0,45.0
+noise at -10 dB,subtract,1.9,4.3,94.5,25.0,75.0,46.5,38.2
+noise at -10 dB,peer check,1.7,6.8,95.5,23.0,80.5,50.5,27.2
+noise at -10 dB,careful peer check,1.7,7.9,95.5,23.0,81.0,57.0,46.2
+noise at -10 dB,careful alone,0.9,4.8,27.5,80.0,21.0,20.0,22.0
+noise at -10 dB,"careful alone, remembers 48 hours, trusts below 65%",1.3,5.5,50.5,77.5,38.5,38.0,37.2
+noise at -10 dB,"group gate, trusts below 65%, moves by 0.58",1.1,3.3,75.5,32.0,42.5,33.0,17.8
+noise at -10 dB,group gate,1.0,1.8,58.0,49.5,33.0,23.0,5.2
+noise only in the day shift,fixed,1.7,26.9,97.0,23.0,86.0,35.5,83.8
+noise only in the day shift,always adapts,1.4,12.1,69.0,29.0,1.5,0.5,0.8
+noise only in the day shift,delayed,1.5,16.7,93.0,24.0,29.0,27.0,27.0
+noise only in the day shift,vote,1.7,6.1,95.5,24.0,79.0,55.0,46.0
+noise only in the day shift,subtract,1.8,4.2,96.5,25.0,73.0,49.0,38.0
+noise only in the day shift,peer check,1.7,5.0,96.5,23.0,83.0,15.0,29.8
+noise only in the day shift,careful peer check,1.7,7.5,96.5,23.0,84.0,44.5,47.0
+noise only in the day shift,careful alone,1.0,7.9,30.0,80.0,25.0,18.0,22.5
+noise only in the day shift,"careful alone, remembers 48 hours, trusts below 65%",0.9,6.6,55.0,63.5,42.0,44.5,38.8
+noise only in the day shift,"group gate, trusts below 65%, moves by 0.58",1.2,2.4,79.0,30.0,46.5,24.0,16.0
+noise only in the day shift,group gate,1.1,1.3,62.5,40.0,29.5,5.0,6.5
+noise near one machine,fixed,1.7,20.5,97.0,23.0,86.0,53.0,83.8
+noise near one machine,always adapts,1.4,3.7,69.0,29.0,1.5,1.0,0.8
+noise near one machine,delayed,1.5,9.3,93.0,24.0,29.0,27.5,27.0
+noise near one machine,vote,1.7,18.3,95.5,24.0,79.0,63.5,46.0
+noise near one machine,subtract,1.8,16.4,96.5,25.0,73.0,62.0,38.0
+noise near one machine,peer check,1.7,19.3,96.5,23.0,83.0,60.5,29.8
+noise near one machine,careful peer check,1.7,19.8,96.5,23.0,84.0,68.5,47.0
+noise near one machine,careful alone,1.0,6.2,30.0,80.0,25.0,23.5,22.5
+noise near one machine,"careful alone, remembers 48 hours, trusts below 65%",0.9,6.0,55.0,63.5,42.0,41.5,38.8
+noise near one machine,"group gate, trusts below 65%, moves by 0.58",1.2,11.2,79.0,30.0,46.5,33.5,16.0
+noise near one machine,group gate,1.1,7.3,62.5,40.0,29.5,17.5,6.5
+main test with BEATs,fixed,1.6,38.6,92.0,47.0,78.5,43.5,80.8
+main test with BEATs,always adapts,1.7,7.1,55.5,63.0,3.0,1.0,2.0
+main test with BEATs,delayed,1.6,17.8,93.0,44.5,45.5,37.0,44.5
+main test with BEATs,vote,1.4,9.7,90.5,48.0,71.5,40.0,33.8
+main test with BEATs,subtract,1.7,7.7,90.0,48.0,66.0,38.0,27.0
+main test with BEATs,peer check,1.6,7.1,91.0,47.0,76.0,38.0,19.2
+main test with BEATs,careful peer check,1.6,11.2,91.0,47.0,76.5,48.5,34.2
+main test with BEATs,careful alone,1.8,19.6,15.0,80.0,6.0,10.5,8.5
+main test with BEATs,"careful alone, remembers 48 hours, trusts below 65%",1.5,21.6,49.5,80.0,34.5,22.5,37.5
+main test with BEATs,"group gate, trusts below 65%, moves by 0.58",1.5,13.2,58.0,67.5,32.5,15.0,3.5
+main test with BEATs,group gate,1.5,6.9,42.5,80.0,10.5,4.5,0.2

@@ -1,0 +1,14 @@
+part,condition,passed
+alarm rules,1. at most half the false alarms of the fixed limit,yes
+alarm rules,2. slow faults within 5 points of the fixed limit,yes
+alarm rules,3. better than vote,no
+alarm rules,3. better than subtract,no
+alarm rules,4. finds more faults in noise than the peer check,yes
+asking,1. better than Hitachi's way with as many questions,yes
+asking,1. better than random with as many questions,yes
+asking,2. as good as Hitachi's way with half the questions,yes
+asking,3. slow faults within 5 points of Hitachi's way,yes
+asking,4. better than the careful peer check,yes
+asking,5. still better with a worker who is wrong 1 time in 10,yes
+asking,"6. better than before the repair, worker: notices halfway",yes
+asking,"6. better than before the repair, worker: 1 in 10 wrong",yes

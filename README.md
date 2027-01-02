@@ -243,7 +243,7 @@ The recordings are the pumps, valves, slide rails and fans from the [DCASE 2020 
 
 `splits_manifest.json` lists every clip with its group and SHA-256 hash, and a test checks that no recording is in two groups. The clip counts are in [`results/tables/clip_counts.csv`](results/tables/clip_counts.csv).
 
-For the paper there are 12 more machines of the same four kinds ([training clips](https://zenodo.org/records/3727685), [test clips](https://zenodo.org/records/3841772)), and the factory noise published with [DCASE 2025](https://zenodo.org/records/15097779). `python -m scripts.prepare_paper_data` downloads them (about 3.5 GB) into their own folders. No result on this page uses them: they are kept for one final test, and its rules are in the [log](docs/log.md).
+For the paper there are 12 more machines of the same four kinds ([training clips](https://zenodo.org/records/3727685), [test clips](https://zenodo.org/records/3841772)), and the factory noise published with [DCASE 2025](https://zenodo.org/records/15097779). `python -m scripts.prepare_paper_data` downloads them (about 3.5 GB) into their own folders. No result on this page uses them. They were kept for one final test, and its rules and result are in the [log](docs/log.md#the-final-test).
 
 ## Plan
 

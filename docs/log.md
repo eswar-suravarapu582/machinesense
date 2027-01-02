@@ -810,3 +810,49 @@ We corrected the code and ran both choices and all rehearsals again. All choices
 **What we expect, written on 2 January 2027 at 04:35.** For the alarm rules, conditions 1, 2 and 4 should pass. Condition 3 will probably fail against vote, against subtract or against both, as in the practice. Then the careful peer check has not met its conditions, and the paper has to say so. For asking a person, we expect all six conditions to pass. The new machines will probably give lower numbers than these, because we made our choices on the old ones.
 
 **Frozen on 2 January 2027 at 13:03.** The final test runs with commit `09028e7`. Only this note comes after it. The list of faulty clips gets downloaded after both are on GitHub.
+
+### The final test
+
+**Run once on 2 January 2027, from 13:03 to 14:14, on the 12 new machines.** 200 runs, groups of three, noise at -5 dB, 2 questions a day. Nothing was changed after we saw the numbers. The tables: [alarm rules](../results/tables/final_rules.csv), [asking](../results/tables/final_asking.csv), [differences with their ranges](../results/tables/final_differences.csv), [conditions](../results/tables/final_conditions.csv).
+
+| System | Asks a worker | False alarms in noise | Faults found during noise | Slow faults, quiet room |
+|---|---|---|---|---|
+| Fixed limit | No | 57.1% | 17.5% | 86.0% |
+| Peer check | No | 6.8% | 32.5% | 83.0% |
+| Subtract | No | 7.5% | 44.5% | 73.0% |
+| Vote | No | 11.2% | 50.5% | 79.0% |
+| Careful peer check | No | 10.4% | 49.0% | 84.0% |
+| Random | Yes | 46.3% | 31.0% | 98.0% |
+| Hitachi's way | Yes | 46.3% | 30.5% | 97.0% |
+| Ours, first version | Yes | 16.9% | 79.0% | 99.0% |
+| Joined, ours | Yes | 10.4% | 73.0% | 98.0% |
+| **Repaired, ours** | Yes | 10.4% | 82.0% | 98.0% |
+
+**Question 1, the alarm rules: not passed.** The careful peer check passes conditions 1, 2 and 4. It gives a fifth of the fixed limit's false alarms, and finds 16.5 points more faults than the old peer check (95% range 6 to 29). But condition 3 fails twice. Against vote there is no clear difference in false alarms or in faults found. Subtract gives 3 points fewer false alarms than ours, and the 4.5 points more faults that ours finds could be chance (-2 to 12). So we can't say that our alarm rule is better than these two simple ones.
+
+**Question 2, asking a worker: all six conditions passed.**
+
+1. With as many questions as Hitachi's way, ours gives 36 points fewer false alarms (27 to 44) and finds 52 points more faults (38 to 64). Against random the gaps are the same size.
+2. With 1 question a day, ours finds 76.5% of the faults. Hitachi's way finds 30.5% with 2.
+3. In a quiet room it still raises the alarm for 98.0% of the slow faults, and Hitachi's way for 97.0%.
+4. It finds 33 points more faults than the careful peer check alone (17 to 49), with the same false alarms.
+5. If the worker is wrong 1 time in 10, it finds 73.0%, still 24 points more than the careful peer check (10 to 39). False alarms in a quiet room go up from 1.7% to 3.4%.
+6. The repair adds 9 points (3 to 18), and 7 points if the worker is sometimes wrong (2 to 15).
+
+Our first version looks almost as good in the table, but only with a worker who is always right. If the worker is wrong 1 time in 10, it finds 38.0% of the faults and gives 39.4% false alarms.
+
+The verdicts are the ones we expected before the test. On the new machines ours does a little worse than in the rehearsal on the old ones: 82.0% found and not 86.5%, and 10.4% false alarms and not 8.2%.
+
+**What didn't work:**
+
+- **The sisters don't choose better questions.** With the same alarm, chance finds 87.5% of the faults and ours 82.0%. That gap can be luck (-18 to 4). At 0 dB, the loudest noise, ours is clearly behind: 57.5% against 72.5% for chance (gap -29 to -2) and 75.0% for Hitachi's way. We looked at this gap only after seeing the numbers, so it's a hint and no proof. More questions don't help ours either: with 4 a day it confirms 85.5% of the faults, and chance 97.5%. Probably ours never asks about a broken machine that sounds no stranger than its sisters. We didn't check that.
+- **Noise near one machine.** Here ours gives 19.8% false alarms and Hitachi's way 16.5%. The sisters don't hear this noise, so they can't explain it. Ours still finds more faults, 84.0% against 72.0%.
+- **Two broken machines at once.** The repair costs something: 84.5% still alarm, and 98.2% before it. A broken machine that stays a sister makes the other one look normal.
+- **Quiet hours.** We set every limit for 1% false alarms, and on the new machines most systems give about 1.7%.
+- **BEATs doesn't change the picture.** With it the careful peer check finds 48.5% at 11.2% false alarms, and vote 40.0% at 9.7%.
+
+**Each kind of machine.** Ours finds more than Hitachi's way for all four kinds: 88% against 22% for fans, 74% against 16% for pumps, 80% against 34% for slide rails and 86% against 50% for valves. The weakest single machine is valve 05 with 46%, where chance finds all of its faults.
+
+**What the paper can say.** Joining an alarm that compares the machines with a worker who confirms is much better than either one alone, and better than Hitachi's way in this test. The gain doesn't come from clever questions, and our alarm rule isn't better than vote. We never tested vote together with a worker, and a reviewer will probably ask about it. The days, the slow faults and the worker are simulated. The groups have only three machines, and all recordings come from one collection.
+
+**How we checked it.** The separate code gives the same numbers for five alarm rules and for the systems with 2 questions a day, with both kinds of worker. It also comes to the same verdict for every condition it covers, with other random draws for the ranges. It doesn't cover 1 question a day (condition 2) or the extra tests. For each of the 12 machines we checked that the days use only the clips they should, and that the extra tests at -5 dB use the same days as the main test.
