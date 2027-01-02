@@ -578,7 +578,7 @@ We also show the careful peer check, which asks nobody.
 | | False alarms in noise | Faults found during noise | Fault confirmed by the worker | Slow faults still alarming |
 |---|---|---|---|---|
 | Hitachi's way, limit moves by 5% | 54.0% | 20.8% | 83.2% | 97.5% |
-| **Ours**, limit moves by 1% | 29.3% | 74.5% | 93.5% | 99.2% |
+| **Ours**, limit moves by 1% | 29.3% | 74.8% | 93.8% | 99.2% |
 
 In both, a learned sound counts as far as its closest neighbour. That was the better setting for Hitachi's way, and it helps ours much more: with the other one ours finds only 32.5% of the faults. The chosen setting is also how our detector treats its other normal sounds.
 
@@ -589,33 +589,33 @@ Two things to keep in mind when reading this table:
 
 **What we expect from the rehearsal.** Ours should beat Hitachi's way. We don't know about random, because it hasn't run yet. We expect condition 4 to fail: ours finds more faults than the careful peer check, but has over 20 points more false alarms in noise, and only 5 are allowed. We leave the plan as it is and run it anyway.
 
-**The rehearsal, run once on 1 January 2027.** Second half of the old clips, the other 50 noise clips, groups of three, 200 runs, 2 questions a day ([table](../results/tables/asking_rehearsal.csv) with 1 and 4 questions and the other workers):
+**The rehearsal, run once on 1 January 2027** and repeated after a correction on 2 January ([why](#before-the-final-test)). Second half of the old clips, the other 50 noise clips, groups of three, 200 runs, 2 questions a day ([table](../results/tables/asking_rehearsal.csv) with 1 and 4 questions and the other workers):
 
 | | Questions asked a day | False alarms in noise | Faults found during noise | Fault confirmed by the worker | Slow faults still alarming |
 |---|---|---|---|---|---|
 | Nobody is asked | 0 | 58.3% | 14.8% | 0% | 86.5% |
 | Random | 1.91 | 55.0% | 19.0% | 75.8% | 95.8% |
 | Hitachi's way | 2.19 | 54.6% | 18.2% | 82.0% | 97.2% |
-| **Ours** | 2.18 | 29.6% | 73.0% | 89.8% | 99.2% |
+| **Ours** | 2.18 | 29.6% | 73.8% | 90.2% | 99.2% |
 | Ours, only choosing | 2.20 | 54.1% | 20.0% | 83.8% | 98.0% |
-| Ours, only answering | 0 | 31.2% | 29.2% | 0% | 85.2% |
+| Ours, only answering | 0 | 31.2% | 31.8% | 0% | 85.8% |
 | Careful peer check, nobody is asked | 0 | 8.2% | 46.8% | 0% | 86.2% |
 
-1. **Passed against Hitachi's way, not against random.** Ours gives 25 points fewer false alarms than Hitachi's way (95% range 20 to 29) and finds 55 points more faults (45 to 64). Against random the gaps are as large, but ours asked 14% more questions, and we allowed 5%. About two thirds of that comes from the budget rule. It asks again as soon as its average falls below the budget, so it ends about 9% above it: 2.2 questions a day instead of 2, even in a quiet room. The rest comes from random, which doesn't use the questions that are free once a machine is known to be broken. (Corrected on 2 January 2027. We first gave only the second reason.)
+1. **Passed against Hitachi's way, not against random.** Ours gives 25 points fewer false alarms than Hitachi's way (95% range 20 to 29) and finds 56 points more faults (46 to 65). Against random the gaps are as large, but ours asked 14% more questions, and we allowed 5%. About two thirds of that comes from the budget rule. It asks again as soon as its average falls below the budget, so it ends about 9% above it: 2.2 questions a day instead of 2, even in a quiet room. The rest comes from random, which doesn't use the questions that are free once a machine is known to be broken. (Corrected on 2 January 2027. We first gave only the second reason.)
 2. **Passed.** With 1 question a day, ours gives 30.2% false alarms and finds 69.5% of the faults. Hitachi's way with 2 gives 54.6% and finds 18.2%.
 3. **Passed.** 99.2% of the slow faults still alarm at the end, and 97.2% with Hitachi's way.
-4. **Not passed.** Ours finds 26 points more faults than the careful peer check (10 to 44). But it gives 21 points more false alarms in noise (18 to 25), and only 5 were allowed.
+4. **Not passed.** Ours finds 27 points more faults than the careful peer check (10 to 44). But it gives 21 points more false alarms in noise (18 to 25), and only 5 were allowed.
 
 So asking doesn't meet all our conditions in the rehearsal. What we learned:
 
 - **The sisters are good at answering, not at choosing.** When they only choose the question, the result is about the same as Hitachi's way. The gain comes from the sounds they let the detector learn without a question.
-- **The sisters and the worker need each other.** Alone, the sisters' answers find 29% of the faults, and a worker's 2 answers a day about 20%. Together it is 73%: the sisters calm most of the healthy machines, and the worker confirms the broken one.
+- **The sisters and the worker need each other.** Alone, the sisters' answers find 32% of the faults, and a worker's 2 answers a day about 20%. Together it is 74%: the sisters calm most of the healthy machines, and the worker confirms the broken one.
 - **Most of the gap to Hitachi's way is about healthy machines.** With their way the worker confirms 82% of the faults, and with ours 90%. But "found" also means that no healthy machine is in alarm, and with their way the noise keeps them in alarm. Their paper tested one machine at a time with its sounds in mixed order, not days in which a whole room gets louder.
 - **Learning single sounds isn't enough in a noisy room.** When no machine is broken, the sisters answer in about 70% of the noisy hours, and still 30% false alarms are left. (Corrected on 2 January 2027. We first wrote 83%, which is for days with a broken machine in the room.) Taking the sisters' level away, as the careful peer check does, works better.
 - **The sisters are often wrong about a broken machine.** In a noisy room a broken machine is often no stranger than its sisters. From hour 70 on, the rule would learn its sound as normal in 14% of the hours for valves and up to 61% for pumps. For pumps the worker confirms 75% of the faults with ours and 85% with Hitachi's way.
-- **More questions hardly help ours.** With 1, 2 and 4 a day it finds 69.5%, 73.0% and 76.5%.
+- **More questions hardly help ours.** With 1, 2 and 4 a day it finds 69.5%, 73.8% and 76.8%.
 - **A wrong answer is expensive.** If 1 answer in 10 is wrong, false alarms in a quiet room rise from 1% to between 22 and 26% with every way of asking, because a healthy machine called broken stays in alarm until the end. In a factory someone should look twice before a machine counts as broken.
-- When the worker notices faults earlier or later, ours changes little (71.0% and 71.2% found).
+- When the worker notices faults earlier or later, ours changes little (71.8% and 72.0% found).
 
 The gain over Hitachi's way is there for all 16 machines, from 21 to 80 points more faults found. That makes it more solid than the gap to subtract in the first rehearsal, which came from four machines.
 
@@ -677,7 +677,7 @@ We take two answers. With a worker who makes mistakes they are far better, and w
 | Careful peer check, nobody is asked | 0 | 8.2% | 46.8% | 0% | 86.2% |
 | Random | 2.18 | 55.0% | 19.0% | 81.8% | 96.5% |
 | Hitachi's way | 2.19 | 54.6% | 18.2% | 82.0% | 97.2% |
-| Ours from the first rehearsal | 2.18 | 29.6% | 73.0% | 89.8% | 99.2% |
+| Ours from the first rehearsal | 2.18 | 29.6% | 73.8% | 90.2% | 99.2% |
 | Joined, random | 2.21 | 8.2% | 78.5% | 81.8% | 97.0% |
 | Joined, Hitachi's | 2.21 | 8.2% | 78.0% | 82.0% | 98.0% |
 | **Joined, ours** | 2.20 | 8.2% | 77.8% | 89.2% | 99.2% |
@@ -777,3 +777,34 @@ What we learned:
 - In 10.8% of the runs the broken machine is silent at the end, and nothing else is in alarm. For pumps it is 23%.
 
 **How we checked it.** The systems that are in this table and in the one before still give the same numbers after the change. Both earlier choices and the first rehearsal also come out the same. A second version in simple separate code gave the same numbers for all four versions of the repair on the first half, and for the chosen one in the rehearsal. Running the choice twice gave the same table.
+
+### Before the final test
+
+**Written on 2 January 2027 at 03:29. Nobody here has seen the list of faulty clips, and no clip of the 12 new machines has been scored.** `python -m scripts.final_test` runs the whole test. The questions, the rules and all conditions stay as written above. While writing the program we found points that were still open, and this is how we settle them:
+
+- **What the systems are.** The nine alarm rules, with the two second versions. For asking a person: "repaired, ours" is judged by its six conditions. Next to it we show "joined, ours", our first version, Hitachi's way and random, and both the joined and the repaired systems with random and with Hitachi's questions. Three versions are left out: the two halves of our first version (only choosing and only answering), and the one in which "healthy" counts, because our own rule refused it.
+- **Groups.** There are exactly three new machines of each kind, so no machine has to be left out.
+- **Clips we don't use.** The normal test clips of the new machines stay unused, because the simulated days take their normal sounds from the training clips.
+- **Noise only in the day shift** means from 6:00 to 18:00. The five days start at midnight, so the noise begins at 16:00 on the second day and is heard in 38 of the last 80 hours. False alarms are counted in all 80.
+- **Noise near one machine** means that one of the three, drawn by chance, hears the noise and the others hear nothing. It can be the machine that breaks.
+- **The same days.** The extra tests at -5 dB use the same machines, clips and faults as the main test in every run, and only the noise or the detector changes. The tests at 0 and -10 dB draw their own days, as in step 5.
+- **Asking in the extra tests.** We planned these only for the alarm rules. We add the systems with 2 questions a day, except with BEATs, where only the alarm rules run.
+- **The worker's other habits** (early, late, wrong 1 time in 10) and 1 or 4 questions a day are tested in the main test only.
+
+None of the extra tests counts for a condition.
+
+**A mistake we found while preparing.** Our rule says that a learned sound is never used to judge an hour with the same machine recording. The code did this for the normal recordings and forgot the faulty ones. So a detector that had learned a fault by mistake recognised the same recording later and called it normal. This hurts every system that learns: Hitachi's way, random and our first version. The joined and repaired systems learn nothing, so their numbers stay the same.
+
+We corrected the code and ran both choices and all rehearsals again. All choices and all conditions come out as before. Our first version finds 73.8% of the faults and not 73.0%, and the sisters' answers alone find 31.8% and not 29.2%. If two machines fail at once and only the sisters answer, 47.5% still alarm and not 41.9%. All other numbers in the tables change by less than 1 point. We replaced them in the tables and in the text above. A separate program for checking found the mistake, because it stopped where ours went on without a word.
+
+**The practice.** `python -m scripts.final_test practice` runs the same program on 12 of the old machines (three of each kind) with the slide rail noise. This only shows that the program works. Our separate code gives the same numbers for five alarm rules and for the systems with 2 questions a day, with a worker who is right and with one who is wrong 1 time in 10. We also checked that the simulated days use only the clips they should. Changing the program for the new machines didn't change a single number in the older tables.
+
+| Practice, 12 old machines | False alarms in noise | Faults found during noise |
+|---|---|---|
+| Vote | 9.8% | 55.5% |
+| Subtract | 6.2% | 46.5% |
+| Careful peer check | 9.1% | 51.0% |
+| Hitachi's way | 47.7% | 28.5% |
+| **Repaired, ours** | 9.1% | 93.5% |
+
+**What we expect, written on 2 January 2027 at 04:35.** For the alarm rules, conditions 1, 2 and 4 should pass. Condition 3 will probably fail against vote, against subtract or against both, as in the practice. Then the careful peer check has not met its conditions, and the paper has to say so. For asking a person, we expect all six conditions to pass. The new machines will probably give lower numbers than these, because we made our choices on the old ones.

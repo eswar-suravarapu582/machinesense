@@ -19,8 +19,8 @@ notices early,"repaired, random",2,1.0,8.2,100.0,21.0,98.5,93.0,95.4,91.50,2.20
 notices early,"repaired, Hitachi's",2,1.0,8.2,100.0,21.0,99.8,91.2,96.2,91.25,2.21
 notices early,"repaired, ours",2,1.0,8.2,100.0,20.8,100.0,88.0,97.4,90.50,2.00
 notices early,careful peer check,0,1.0,8.2,99.5,23.0,86.2,46.8,49.6,0.00,0.00
-notices late,Hitachi's way,2,1.0,54.6,99.8,23.0,94.2,17.2,95.0,70.75,2.19
-notices late,random,2,1.0,55.0,99.8,23.0,92.2,18.2,94.9,69.75,2.18
+notices late,Hitachi's way,2,1.0,54.6,99.8,23.0,94.2,17.5,95.0,70.75,2.19
+notices late,random,2,1.0,55.0,99.8,23.0,92.5,18.2,95.1,69.75,2.18
 notices late,"joined, ours",2,1.0,8.2,100.0,23.0,98.5,73.8,95.0,85.25,2.23
 notices late,"repaired, random",2,1.0,8.2,99.8,23.0,95.0,76.2,77.5,69.75,2.21
 notices late,"repaired, Hitachi's",2,1.0,8.2,99.8,23.0,96.2,77.0,76.0,70.50,2.22

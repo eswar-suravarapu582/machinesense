@@ -1,8 +1,8 @@
-"""Simulate five days in a factory: four sister machines, one 10-second clip an hour.
+"""Simulate five days in a factory: a few sister machines, one 10-second clip an hour.
 
 The recordings are real. The noise, the slow fault and their timing are made up, because the
-dataset has no timeline. The four machines weren't recorded side by side either, so the room
-noise is added to all four here, a little louder for some than for others.
+dataset has no timeline. The machines weren't recorded side by side either, so the room noise
+is added to all of them here, a little louder for some than for others.
 """
 
 import numpy as np
@@ -14,6 +14,7 @@ from machinesense.features import fingerprint
 HOURS = 120
 START = 40  # noise and faults begin
 FULL = 100  # from here a growing fault sounds like the faulty recording
+DAY_SHIFT = range(6, 18)  # o'clock. The first hour of the five days starts at midnight
 # develop: for choosing how the rules work. final: for the test, with clips kept apart until then
 HALVES = {"develop": "tune", "final": "report"}
 
@@ -82,11 +83,12 @@ def quiet_days(machines, rng):
     return np.array([m.scores(m.normal[rng.integers(len(m.normal), size=HOURS)]) for m in machines])
 
 
-def simulate(machines, noise, level, rng):
+def simulate(machines, noise, level, rng, where="whole room"):
     """Play the same five days in five situations.
 
-    `level` is the noise loudness in dB, compared with the machines. Returns the scores of each
-    situation, shape (machines, HOURS), and which two machines fail (the second only in "two").
+    `level` is the noise loudness in dB, compared with the machines. It can also be heard only in the
+    "day shift", or only by "one machine". Returns the scores of each situation, shape (machines,
+    HOURS), and which two machines fail (the second only in "two").
     """
     sick, second = rng.choice(len(machines), 2, replace=False)
     source = noise[rng.integers(len(noise))]
@@ -94,6 +96,12 @@ def simulate(machines, noise, level, rng):
     loud = np.median(np.concatenate([m.loudness for m in machines]))
     room = [r * loud / rms(r) for r in room]
     gain = 10 ** ((level + rng.normal(0, 3, len(machines))) / 20)
+    heard = np.zeros((len(machines), HOURS), dtype=bool)
+    heard[:, START:] = True
+    if where == "day shift":
+        heard[:, [hour % 24 not in DAY_SHIFT for hour in range(HOURS)]] = False
+    if where == "one machine":  # a separate draw, so the days stay the same as in the whole room
+        heard[np.arange(len(machines)) != rng.spawn(1)[0].integers(len(machines))] = False
     worse = np.clip((np.arange(HOURS) - START) / (FULL - START), 0, 1)[:, None]
 
     days = {name: [] for name in ("quiet", "noise", "fault", "both", "two")}
@@ -101,11 +109,11 @@ def simulate(machines, noise, level, rng):
         clip, bad = rng.integers(len(m.normal), size=HOURS), rng.integers(len(m.faulty), size=HOURS)
         quiet, fault = m.normal[clip], (1 - worse) * m.normal[clip] + worse * m.faulty[bad]
         noisy, both = quiet.copy(), None
-        for hour in range(START, HOURS):
+        for hour in np.flatnonzero(heard[i]):
             noisy[hour] = m.hear(m.clips["normal"][clip[hour]], gain[i] * room[hour - START])
         if i == sick:
-            both = noisy.copy()
-            for hour in range(START, HOURS):
+            both = fault.copy()
+            for hour in np.flatnonzero(heard[i]):
                 broken = m.hear(m.clips["faulty"][bad[hour]], gain[i] * room[hour - START])
                 both[hour] = (1 - worse[hour]) * noisy[hour] + worse[hour] * broken
         days["quiet"].append(m.scores(quiet))

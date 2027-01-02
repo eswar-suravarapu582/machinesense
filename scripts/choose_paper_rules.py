@@ -65,16 +65,19 @@ def smaller_groups(days, failing):
 
 
 def measure(kind, half, size, rules):
-    """Return {rule: {measure: one number per run}} for groups of three or four machines."""
+    """Return {rule: {measure: one number per run}} for groups of three or four of the old machines."""
     quiet = [alarms.smooth(x) for x in play(kind, "develop")["quiet"]]  # limits never come from the days we judge
     if size == 3:
         quiet = [np.delete(x, run % 4, axis=0) for run, x in enumerate(quiet)]
-    limits = alarms.learn_limits(quiet, START)
     days = play(kind, half, MAIN[0], factory=True)
     failing = days.pop("failing")
     days = {name: np.array([alarms.smooth(x) for x in runs]) for name, runs in days.items()}
-    groups = smaller_groups(days, failing) if size == 3 else [(days, failing)]
-    found = {}
+    return judge_rules(quiet, smaller_groups(days, failing) if size == 3 else [(days, failing)], rules)
+
+
+def judge_rules(quiet, groups, rules):
+    """The same from smoothed scores: `quiet` days for the limits, and the (days, failing) of each group."""
+    limits, found = alarms.learn_limits(quiet, START), {}
     for name in rules:
         rule = {**OLD, **VERSIONS}[name]
         limit = np.quantile([rule(x, limits)[:, START:] for x in quiet], 1 - MAIN[1] / 100)
@@ -145,11 +148,16 @@ def verdict(results, sick):
     return {condition: bool(ok) for condition, ok in passed.items()}
 
 
-def rehearse():
+def nine_rules():
+    """The rules of the paper: {(rule, version): its name in the tables}. Two rules have a second version."""
     with open(RESULTS / "tables/paper_rules_choice.csv", encoding="utf-8") as f:
         chosen = {(r["rule"], r["version"]): r["chosen"] for r in csv.DictReader(f) if r["chosen"]}
-    found = compare("final", 3, [*OLD, *chosen])
-    results = {name[0] if chosen.get(name, "yes") == "yes" else ", ".join(name): r for name, r in found.items()}
+    return {name: name[0] if chosen.get(name, "yes") == "yes" else ", ".join(name) for name in [*OLD, *chosen]}
+
+
+def rehearse():
+    names = nine_rules()
+    results = {names[name]: r for name, r in compare("final", 3, names).items()}
     write_table("paper_rules_rehearsal.csv", ["rule", *MEASURES], [[name, *typical(r)] for name, r in results.items()])
     sick = np.concatenate([4 * i + play(kind, "final", MAIN[0], True)["failing"][:, 0] for i, kind in enumerate(MACHINE_TYPES)])
     for other in results:

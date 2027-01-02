@@ -13,6 +13,7 @@ from scripts.choose_asking import (
     pick,
     pick_repair,
     repaired_systems,
+    same_recordings,
     success,
     survives_mistakes,
 )
@@ -218,6 +219,19 @@ def test_the_repair_is_chosen_as_written_in_the_log():
     assert chosen((8, 90, 70), (8, 90, 77), (4, 90, 72), (4, 90, 71)) == (False, True)
     assert chosen((8, 90, 70), (8, 84, 77), (4, 90, 72), (4, 90, 71)) == (True, False)  # the second one loses slow faults
     assert chosen((8, 90, 70), (8, 90, 70), (8, 90, 70), (8, 90, 70)) == (False, False)
+
+
+def test_a_repeated_faulty_recording_is_recognised():
+    """Nothing may be judged by its own recording. In hour 50 and 110 the same faulty one plays."""
+    rng = np.random.default_rng(0)
+    normal, faulty = rng.normal(-50, 5, (120, 128)), rng.normal(-30, 5, (120, 128))
+    normal[7], faulty[110] = normal[3], faulty[50]
+    grown = np.clip((np.arange(120) - 40) / 60, 0, 1)[:, None]
+    now = ((1 - grown) * normal + grown * faulty).astype("float32")
+    normal = normal.astype("float32")
+    pairs = lambda same: {(int(a), int(b)) for a, b in np.argwhere(same) if a < b}
+    assert pairs(same_recordings(normal, now)) == {(3, 7), (50, 110)}
+    assert pairs(same_recordings(normal, normal)) == {(3, 7)}
 
 
 def test_two_answers_must_follow_each_other():

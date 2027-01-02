@@ -5,5 +5,5 @@ Hitachi's way,0.01,to its closest neighbour,,0.9,54.2,100.0,23.0,96.5,20.0,98.1,
 Hitachi's way,0.05,to its closest neighbour,yes,0.9,54.0,100.0,23.0,97.5,20.8,98.5,83.25,2.19
 ours,0.01,like a typical one,,0.9,48.7,100.0,23.5,99.2,32.5,100.0,92.25,2.19
 ours,0.05,like a typical one,,0.9,48.6,100.0,23.5,98.5,32.8,100.0,92.50,2.18
-ours,0.01,to its closest neighbour,yes,0.9,29.3,100.0,23.5,99.2,74.5,99.9,93.50,2.18
+ours,0.01,to its closest neighbour,yes,0.9,29.3,100.0,23.5,99.2,74.8,99.9,93.75,2.18
 ours,0.05,to its closest neighbour,,0.9,29.3,100.0,23.0,98.5,73.0,100.0,92.50,2.18
