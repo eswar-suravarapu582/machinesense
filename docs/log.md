@@ -808,3 +808,5 @@ We corrected the code and ran both choices and all rehearsals again. All choices
 | **Repaired, ours** | 9.1% | 93.5% |
 
 **What we expect, written on 2 January 2027 at 04:35.** For the alarm rules, conditions 1, 2 and 4 should pass. Condition 3 will probably fail against vote, against subtract or against both, as in the practice. Then the careful peer check has not met its conditions, and the paper has to say so. For asking a person, we expect all six conditions to pass. The new machines will probably give lower numbers than these, because we made our choices on the old ones.
+
+**Frozen on 2 January 2027 at 13:03.** The final test runs with commit `09028e7`. Only this note comes after it. The list of faulty clips gets downloaded after both are on GitHub.
