@@ -50,7 +50,7 @@ The experiment also needs two simpler rules that already use the sister machines
 
 If either rule does as well as ours, the paper has to say so.
 
-We tested all three in step 5, and again with a better valve detector. Ours gives the fewest false alarms, but both of the others find more of the faults that grow while the room is noisy, and subtract gives almost as few false alarms ([log](../log.md)).
+We tested all three in step 5, and again with a better valve detector. Ours gives the fewest false alarms, but both of the others find more of the faults that grow while the room is noisy, and subtract gives almost as few false alarms ([log](../log.md)). On 2 January 2027 we also gave vote and subtract a worker who confirms the fault. Subtract then finds as many faults as ours with fewer false alarms, so the answer to question 3 is that subtracting is enough ([numbers](../log.md#the-comparison)).
 
 ## Still to check
 

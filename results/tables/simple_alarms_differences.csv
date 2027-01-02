@@ -1,0 +1,49 @@
+setting,worker,ours_minus,measure,difference,low,high,verdict
+main test,notices halfway,"vote, ours",false_alarms_noise,-0.8,-2.4,0.9,neither is better
+main test,notices halfway,"vote, ours",faults_still_alarming,-0.5,-2.1,0.0,neither is better
+main test,notices halfway,"vote, ours",faults_found_in_noise,2.5,-1.1,7.0,neither is better
+main test,notices halfway,"vote, random",false_alarms_noise,-0.8,-2.4,0.9,neither is better
+main test,notices halfway,"vote, random",faults_still_alarming,1.5,-4.1,6.8,neither is better
+main test,notices halfway,"vote, random",faults_found_in_noise,-2.5,-13.2,6.1,neither is better
+main test,notices halfway,"subtract, ours",false_alarms_noise,2.9,1.8,4.1,the simple one is better
+main test,notices halfway,"subtract, ours",faults_still_alarming,-0.5,-2.1,0.0,the simple one is better
+main test,notices halfway,"subtract, ours",faults_found_in_noise,0.5,-2.4,3.9,the simple one is better
+main test,notices halfway,"subtract, random",false_alarms_noise,2.9,1.8,4.1,the simple one is better
+main test,notices halfway,"subtract, random",faults_still_alarming,3.0,-3.5,9.7,the simple one is better
+main test,notices halfway,"subtract, random",faults_found_in_noise,-1.5,-13.5,8.3,the simple one is better
+main test,1 in 10 wrong,"vote, ours",false_alarms_noise,-0.5,-2.0,1.0,neither is better
+main test,1 in 10 wrong,"vote, ours",faults_still_alarming,1.0,-1.0,3.8,neither is better
+main test,1 in 10 wrong,"vote, ours",faults_found_in_noise,1.0,-2.6,5.6,neither is better
+main test,1 in 10 wrong,"vote, random",false_alarms_noise,-0.4,-2.6,1.8,neither is better
+main test,1 in 10 wrong,"vote, random",faults_still_alarming,1.5,-2.7,6.2,neither is better
+main test,1 in 10 wrong,"vote, random",faults_found_in_noise,1.0,-12.0,10.8,neither is better
+main test,1 in 10 wrong,"subtract, ours",false_alarms_noise,3.0,1.8,4.0,the simple one is better
+main test,1 in 10 wrong,"subtract, ours",faults_still_alarming,1.0,-1.6,4.1,the simple one is better
+main test,1 in 10 wrong,"subtract, ours",faults_found_in_noise,1.0,-2.6,5.6,the simple one is better
+main test,1 in 10 wrong,"subtract, random",false_alarms_noise,3.3,1.1,5.3,the simple one is better
+main test,1 in 10 wrong,"subtract, random",faults_still_alarming,3.5,-1.4,9.3,the simple one is better
+main test,1 in 10 wrong,"subtract, random",faults_found_in_noise,2.0,-12.0,12.8,the simple one is better
+"16 old machines, second half",notices halfway,"vote, ours",false_alarms_noise,-1.7,-2.8,-0.6,ours is better
+"16 old machines, second half",notices halfway,"vote, ours",faults_still_alarming,0.0,0.0,0.0,ours is better
+"16 old machines, second half",notices halfway,"vote, ours",faults_found_in_noise,0.5,-2.7,4.5,ours is better
+"16 old machines, second half",notices halfway,"vote, random",false_alarms_noise,-1.7,-2.8,-0.6,ours is better
+"16 old machines, second half",notices halfway,"vote, random",faults_still_alarming,2.0,-0.5,6.8,ours is better
+"16 old machines, second half",notices halfway,"vote, random",faults_found_in_noise,3.2,-4.8,11.5,ours is better
+"16 old machines, second half",notices halfway,"subtract, ours",false_alarms_noise,2.5,1.2,3.9,the simple one is better
+"16 old machines, second half",notices halfway,"subtract, ours",faults_still_alarming,0.8,0.0,2.2,the simple one is better
+"16 old machines, second half",notices halfway,"subtract, ours",faults_found_in_noise,-0.5,-3.5,2.9,the simple one is better
+"16 old machines, second half",notices halfway,"subtract, random",false_alarms_noise,2.5,1.2,3.9,the simple one is better
+"16 old machines, second half",notices halfway,"subtract, random",faults_still_alarming,2.8,0.0,7.3,the simple one is better
+"16 old machines, second half",notices halfway,"subtract, random",faults_found_in_noise,3.5,-4.7,11.8,the simple one is better
+"16 old machines, second half",1 in 10 wrong,"vote, ours",false_alarms_noise,-1.6,-2.6,-0.5,ours is better
+"16 old machines, second half",1 in 10 wrong,"vote, ours",faults_still_alarming,0.2,0.0,1.1,ours is better
+"16 old machines, second half",1 in 10 wrong,"vote, ours",faults_found_in_noise,-0.5,-3.5,2.6,ours is better
+"16 old machines, second half",1 in 10 wrong,"vote, random",false_alarms_noise,-1.0,-2.8,0.7,neither is better
+"16 old machines, second half",1 in 10 wrong,"vote, random",faults_still_alarming,3.2,0.0,8.8,neither is better
+"16 old machines, second half",1 in 10 wrong,"vote, random",faults_found_in_noise,2.2,-5.6,10.5,neither is better
+"16 old machines, second half",1 in 10 wrong,"subtract, ours",false_alarms_noise,2.4,1.2,3.8,the simple one is better
+"16 old machines, second half",1 in 10 wrong,"subtract, ours",faults_still_alarming,1.0,0.0,2.8,the simple one is better
+"16 old machines, second half",1 in 10 wrong,"subtract, ours",faults_found_in_noise,-0.2,-3.2,2.8,the simple one is better
+"16 old machines, second half",1 in 10 wrong,"subtract, random",false_alarms_noise,3.1,1.1,5.0,the simple one is better
+"16 old machines, second half",1 in 10 wrong,"subtract, random",faults_still_alarming,4.5,0.4,10.3,the simple one is better
+"16 old machines, second half",1 in 10 wrong,"subtract, random",faults_found_in_noise,3.2,-5.0,11.8,the simple one is better

@@ -6,6 +6,7 @@ careful peer check raises the alarm, and the person only confirms which machine 
 rules are in docs/log.md (step 9).
 """
 
+from collections.abc import Callable
 from typing import NamedTuple
 
 import numpy as np
@@ -21,6 +22,7 @@ class System(NamedTuple):
     step: float = 0.01  # how fast the asking limit moves
     close: bool = False  # a learned sound counts as far as its closest neighbour, not like a typical one
     joined: bool = False  # the careful peer check raises the alarm, and the detector learns nothing
+    alarm: Callable = None  # in a joined system, another rule from alarms.py instead of the careful peer check
     answers: int = 1  # how often in a row a person must say "broken"
     healthy_counts: bool = False  # after "healthy", only a sound clearly stranger than that one gives an alarm
     stays_sister: bool = False  # a machine confirmed as broken is still compared with the others
@@ -142,7 +144,7 @@ def play_days(learners, broken, system, limits, luck, wrong=0.0):
                 if not system.joined:
                     learners[m].learn(hour)
     if system.joined:
-        alarm = careful_peer_check(steady, limits.sisters, limits.gap, use_sisters=True)
+        alarm = system.alarm(steady) if system.alarm else careful_peer_check(steady, limits.sisters, limits.gap, use_sisters=True)
         if system.healthy_counts:
             alarm = np.fmin(alarm, steady - approved)  # without an answer yet, the alarm stays as it is
         return np.where(np.isinf(scores), np.inf, alarm), questions

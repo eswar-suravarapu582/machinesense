@@ -882,3 +882,78 @@ Ours finds more than Hitachi's way for all four kinds: 88% against 22% for fans,
 The paper can say this much: joining an alarm that compares the machines with a worker who confirms is much better than either one alone, and better than Hitachi's way in this test. The gain doesn't come from clever questions, and our alarm rule isn't better than vote. We never tested vote together with a worker, and a reviewer will probably ask about it. The days, the slow faults and the worker are simulated. The groups have only three machines, and all recordings come from one collection.
 
 We checked these results with the separate code. It gives the same numbers for five alarm rules and for the systems with 2 questions a day, with both kinds of worker. It also comes to the same verdict for every condition it covers, with other random draws for the ranges. It doesn't cover 1 question a day (condition 2) or the extra tests. For each of the 12 machines we checked that the days use only the clips they should, and that the extra tests at -5 dB use the same days as the main test.
+
+### After the final test: the simple rules with a worker
+
+Written on 2 January 2027 at 16:08, before any of this was built or run. The final test left one question open. It said that an alarm together with a worker is much better than either one alone, and that our alarm rule alone isn't better than vote or subtract. So what happens if vote and subtract get the worker?
+
+This is no second final test. We have seen the results on the 12 new machines, and we ask this question because of them. The paper has to say that too. What still keeps it fair is that nothing gets chosen on the new machines, and that the rules below come first.
+
+Only the alarm changes. Vote or subtract raises it in place of the careful peer check. The days, the worker, the two questions a day and the way the alarm limit is set stay the same. Every system gets its questions in the three ways we already have: by chance, Hitachi's way and ours. Vote with questions by chance is the simplest system of all, because it needs none of our own ideas.
+
+Two settings were chosen for our alarm: how often the worker must say "broken", and which version of the repair to use. The best settings for vote could be different, and then the comparison would favour us. So vote and subtract each choose their own, with the rules we used for ours: first half of the old clips, our way of asking, a worker who is wrong 1 time in 10, first the number of answers and then the repair.
+
+Then everything runs once on the 12 new machines. We compare "repaired, ours" with four systems: vote and subtract, each with our questions and with questions by chance. Each comparison is made with a worker who is always right and with one who is wrong 1 time in 10. "Better" means the same as in condition 1: clearly better on false alarms in noise or on faults found during noise, and at most 5 points worse on the other.
+
+What the paper will say depends on the result, and we decide that now:
+
+- If ours is better than both vote and subtract when all ask our questions, with both kinds of worker, the paper says that our alarm rule helps.
+- If it isn't, the paper says that the gain comes from adding a worker to an alarm that compares the machines, and that a simple rule is enough. It then recommends the simplest system that isn't clearly worse than ours.
+
+Next to this we show the same systems on the second half of the old clips and in the four extra tests of the noise. They don't count for the decision.
+
+We expect no clear difference. Without a worker the three rules found 44.5% to 50.5% of the faults, and most of the gain came from the worker. Vote may blame a healthy machine a little more often than ours, because it had more false alarms.
+
+#### What vote and subtract chose
+
+Written on 2 January 2027 at 16:10, before the comparison. `python -m scripts.compare_alarms` makes the [table](../results/tables/simple_alarms_choice.csv). First half of the old clips, our questions, 2 a day, and a worker who is wrong 1 time in 10. The worker must say "broken" twice in all of these rows, because once gives about 25% false alarms in a quiet room:
+
+| "Healthy" counts | A broken machine stays a sister | | False alarms in noise | Faults found during noise | Slow faults still alarming |
+|---|---|---|---|---|---|
+| No | No | Vote | 11.5% | 71.8% | 95.5% |
+| **No** | **Yes** | **Vote** | 11.3% | 79.8% | 95.5% |
+| Yes | No | Vote | 3.7% | 79.8% | 87.5% |
+| Yes | Yes | Vote | 3.6% | 80.8% | 87.5% |
+| No | No | Subtract | 7.4% | 75.8% | 93.2% |
+| **No** | **Yes** | **Subtract** | 7.2% | 81.8% | 93.2% |
+| Yes | No | Subtract | 3.1% | 79.8% | 86.8% |
+| Yes | Yes | Subtract | 3.0% | 80.8% | 86.8% |
+
+Both choose the same settings as our alarm did, so the systems in the comparison differ only in the alarm. On these clips ours gives 9.2% false alarms and finds 83.0%. The three are close here too, and we still expect no clear difference on the new machines.
+
+#### The comparison
+
+Run once on 2 January 2027, from 16:10 to 16:16. Nothing was changed after we saw the numbers. The tables: [all systems](../results/tables/simple_alarms.csv), [differences with their ranges](../results/tables/simple_alarms_differences.csv). The 12 new machines, 200 runs, noise at -5 dB, 2 questions a day, and a worker who is always right:
+
+| Alarm | Who chooses the question | False alarms in noise | Faults found during noise | Slow faults, quiet room |
+|---|---|---|---|---|
+| Careful peer check | Nobody is asked | 10.4% | 49.0% | 84.0% |
+| Vote | Nobody is asked | 11.2% | 50.5% | 79.0% |
+| Subtract | Nobody is asked | 7.5% | 44.5% | 73.0% |
+| Careful peer check | Ours ("repaired, ours") | 10.4% | 82.0% | 98.0% |
+| Careful peer check | Chance | 10.4% | 87.5% | 98.0% |
+| Vote | Ours | 11.2% | 79.5% | 98.5% |
+| Vote | Chance | 11.2% | 84.5% | 96.5% |
+| Subtract | Ours | 7.5% | 81.5% | 98.5% |
+| **Subtract** | **Chance** | 7.5% | 83.5% | 95.0% |
+
+Our alarm rule doesn't help. Against vote neither side is better, with both kinds of worker. Subtract is better than ours in all four comparisons. With the same questions it gives 2.9 points fewer false alarms (95% range 1.8 to 4.1), and the difference in faults found is half a point (ours finds 2.4 fewer to 3.9 more). With a worker who is wrong 1 time in 10 it's the same picture: 3.0 points fewer false alarms (1.8 to 4.0), and 72.0% found against 73.0%.
+
+We expected no clear difference. That was right for vote and wrong for subtract.
+
+The reason is probably simple. A worker who is right never changes the false alarms here, because the answer can only add an alarm. So a rule that is quieter alone stays quieter. What subtract lacks alone is that it stays silent for too many faults, and the worker repairs exactly that.
+
+By the rule we wrote down before, the paper recommends the simplest system that isn't clearly worse than ours. Above we called vote with questions by chance the simplest. That was a mistake: vote first does what subtract does and then one step more. So the recommended system is subtract with questions by chance. It takes the sisters' middle score away from the machine's score, asks a worker twice a day at times drawn by chance, and keeps the alarm on once the worker has said "broken" twice in a row.
+
+It has weak points too:
+
+- It is slower. In a quiet room it takes 25 hours to notice a slow fault, and ours takes 23.
+- Fewer slow faults still alarm at the end, 95.0% against 98.0%. On the new machines this can be luck (gap -3.5 to 9.7). On the old clips, with a worker who is sometimes wrong, it is clear: 92.8% against 97.2% (gap 0.4 to 10.3).
+- When two machines break at once, 81.8% of them still alarm, and with ours 84.5%.
+- For pumps it finds 66% of the faults, and ours 74%.
+
+The second half of the old clips says the same about subtract: 2.5 points fewer false alarms than ours (1.2 to 3.9) with the same questions, and no clear difference in faults found. Vote is a little worse than ours there, with 1.7 points more false alarms (0.6 to 2.8). In the four extra tests of the noise, subtract gives 1.9 to 3.6 points fewer false alarms than ours. With the same questions it finds 1.5 points fewer faults at 0 dB, as many at -10 dB, and more in the other two.
+
+So the paper can't be about our alarm rule. It can say that comparing a machine with its sisters and asking a worker to confirm work much better together than either one alone, that this beats Hitachi's way in noise, and that the simplest way of comparing is enough. It also has to say that we looked at subtract with a worker only after the final test.
+
+The separate code gives the same numbers for all six simple systems on the new machines, with both kinds of worker. The systems with our alarm come out exactly as in the tables of the final test and of the rehearsal. The separate code doesn't cover the extra tests or the old clips.
